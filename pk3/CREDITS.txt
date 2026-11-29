@@ -1,2 +1,7 @@
 - Text colors KeyRed, KeyBlue, KeyYellow from MM8BDM.
-
+- Blood splatter graphics, sounds and Pentagram graphics from Bloodstained: Curse of the Moon
+- Soulsphere graphics by Molly2925, based on Mega Man 2: The Power Fighters
+- Key graphics edited by Russel, based on graphics by Molly2925, based on Mega Man & Bass, Mega Man 9, and Mega Man V GB
+- Armor capsule graphics by Korby, based on Mega Man ZX
+- Several graphics, including the user-side poke/point animation from Mega Man 8-Bit Deathmatch
+- Freedoom 2 is included as part of the "cleanup" wad to ensure a base level of compatibility with most mapsets.
