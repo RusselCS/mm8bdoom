@@ -9,6 +9,7 @@ Expected load order is:
 - Latest Zandronum alpha
 - Latest MM8BDM.pk3
 - 8bdm-satanium-cleanup.pk3
+- Your preferred iwad, in case you want commercial assets
 - your mm8bdm mods
 - your doom map set(s)
 - 8bdm-satanium.pk3
