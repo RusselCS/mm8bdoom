@@ -1,0 +1,6 @@
+// Extra rude replacement scripts.
+// This is shimmed before mod ACS is loaded so Satanium's scripts get called instead of the mod's.
+// Used for stuff like Force Field (ODOS) and Shock Gauntlet (RF)
+#library "ST_CLNUP"
+#include "zcommon.acs"
+// script "odos_voltpush" (int a, int b, int c, int d) {}
