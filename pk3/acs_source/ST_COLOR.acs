@@ -457,13 +457,10 @@ function int newTranslationId(void)
 }
 
 world str 22: actors[];
-script "satanium_colorfix" (int e, int a, int b) EVENT CLIENTSIDE BUSY
+script "satanium_colorfix" (int e, int a, int b) EVENT
 {
     if(e != GAMEEVENT_ACTOR_SPAWNED)
         terminate;
-    if(CheckForVar("user_nativeTranslation"))
-        terminate;
-    while(actors[0] == 0) delay(1);
 
     CallACS("satanium_setbasetranslation");
 }
@@ -471,11 +468,21 @@ script "satanium_colorfix" (int e, int a, int b) EVENT CLIENTSIDE BUSY
 int colorCount = 0;
 str colorCvars[65535-CLR_SATANIUM_START];
 
-script "satanium_setbasetranslation" (void)
+script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
 {
+    if(GetUserCvar(ConsolePlayerNumber(), "satanium_disableactorcolors"))
+        terminate;
+    if(CheckForVar("user_nativeTranslation"))
+        terminate;
+    while(actors[0] == 0) delay(1);
+
     str act = GetActorClass(0);
     str cv = StrParam(s:"_SATANIUM_TRNSSTORE_", s:act);
     int val = GetCVar(cv);
+
+    if(val > 0)
+        if(StrCmp(cv, colorCvars[val-CLR_SATANIUM_START]) != 0)
+            val = 0;
 
     if(val > 0) {
         Thing_SetTranslation(0, val);

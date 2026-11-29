@@ -19,6 +19,16 @@ TO DO:
 - Figure out a better way to handle assigning unique translation IDs to actors that need them.
 - Blood splatters do not follow lifts.
 - Scythe 2 map10 is really fucking hard.
+- Pointer hand flickers online.
+- Special translations for tanks fail online when user has mm8bdm_cl_noenergycolors set to 1.
+- Powerspeed doesn't work on monsters, apparently.
+- Player property stackers need handlers.
+- If you recover health while you have armor, the armor health does not follow the gains.
+- corpses pulped by doors are visible even if they weren't before
+- check righteous spiral vs the translation script
+- Cyberdemons can damage one another
+- Serious framerate loss from wait for revive + resolve state
+- optimize blood splatters by dividing areas by 64 and marking if they were checked that tick before doing any other math
 
 Fodder Enemies:
 - ZombieMan:

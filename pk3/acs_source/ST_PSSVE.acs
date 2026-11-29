@@ -23,8 +23,24 @@ script "satanium_passive_register" OPEN
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_handlemonster_explosiondamage", 1.0);
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_handlemonster_fixonhit", -65536.0);
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_handlemonster_pain", -65536.0);
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_handlemonster_deathcheck", -65536.1);
 
     DefineHookFunction(DTADD_HF_PROJ, "satanium_switchhitter", 0.0);
+}
+
+script "satanium_handlemonster_deathcheck" (int e, int dmg, int type)
+{
+    if(!CheckFlag(0,"ISMONSTER"))
+        terminate;
+    if(CheckFlag(0,"INVISIBLE"))
+        terminate;
+
+    dmg = DamageHook_GetEventResult();
+    str act = StrParam(n:0);
+    if(dmg > GetActorProperty(0, AProp_Health)) {
+        DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE);
+        Log(s:act, s:" killed by ", n:0, s:"'s ", s:type);
+    }
 }
 
 // SHIELDING ----------------------------------------------------------------------------------------------------------
@@ -177,6 +193,7 @@ script "satanium_checkpoint_script_register_client" OPEN CLIENTSIDE
 bool spawnedFirstCheckpoint = false;
 script "satanium_checkpoint_startstrong" ENTER
 {
+    if(GameType() == GAME_TITLE_MAP) terminate;
     delay(1);
     if(spawnedFirstCheckpoint) terminate;
     spawnedFirstCheckpoint = true;
@@ -527,12 +544,15 @@ script "satanium_handlemonster_pain" (int e, int dmg, int type)
     if(dmg <= 0)
         terminate;
 
+    if(!DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE))
+        terminate;
+
+    if(CheckFlag(0,"ISMONSTER"))
+        terminate;
+
     int st = CallACS("satanium_resolvestate", "ClassBase", StrParam(s:"Pain.", s:type));
     // Log(i:st);
     if(st == -1)
-        terminate;
-
-    if(!DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE))
         terminate;
 
     int u = UniqueTID();
