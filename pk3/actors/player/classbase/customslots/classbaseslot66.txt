@@ -1,4 +1,4 @@
-actor ClassBaseSlot3 : ClassBaseSlot2
+actor ClassBaseSlot66 : ClassBaseSlot65
 {
     // player.face "0OC"
     // +USESPAWNEVENTSCRIPT
