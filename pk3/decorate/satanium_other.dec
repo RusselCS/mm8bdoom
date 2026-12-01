@@ -99,3 +99,6 @@ TNT1 A 0 A_GiveInventory("MTankHealAndAmmo",1)
 stop
 }
 }
+
+// Unsure why this was breaking before? whatever.
+actor Satanium_ArchvileFire : ArchvileFire replaces ArchvileFire {}
