@@ -285,6 +285,8 @@ actor satanium_setbasetranslation_ci : CustomInventory
 actor Satanium_PointerStart : Powerup { powerup.duration 0x7FFFFFFD }
 actor Satanium_PointerEnd : Powerup { powerup.duration 4 }
 
+actor Satanium_TranslationGiven : Once {}
+
 actor Satanium_TeleportFog : TeleportFog replaces TeleportFog
 {
     States

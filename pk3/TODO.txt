@@ -6,6 +6,7 @@ LIST OF REALLY DUMB HACKS:
 - Monsters are given "MM8BDMPlayer" to lockpick some specific weapons effects (such as ODOS Bit Cannon).
 - core weapon sprites that commonly get translations have been made into doom graphics to ensure their colors are always 192, 168, etc. "TEXTURES.hacks" is the same pile of text dumped there a hundred times to ensure weapon sprites look correct.
 - ST_COLOR.acs has string table abuse by using known strings as array indices by using them in a circular reference setup. It works as a lookup table, and is way faster than using cvars.
+- Projectiles fired by the player are given the `AMBUSH` flag. `SXF_WEPFXCOLOR` now also contained `SXF_TRANSFERAMBUSHFLAG`. This marks that a projectile has a translation transferred from a base projectile.
 
 This mod comes with a partial DECORATE parser! It does all the following:
 - Makes loading into the first map take a really long time!

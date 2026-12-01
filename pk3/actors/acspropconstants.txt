@@ -1,0 +1,285 @@
+// [Russ] Satanium: Update SXF_WEPFXCOLOR to also add SXF_TRANSFERAMBUSHFLAG
+
+// APROP_ constants used for SetActorProperty
+const int APROP_Health = 0;
+const int APROP_Speed = 1;
+const int APROP_Alpha = 3;
+const int APROP_RenderStyle = 4;
+const int APROP_JumpZ = 12;
+const int APROP_Gravity	 = 15;
+const int APROP_SpawnHealth	= 17;
+const int APROP_Dropped	= 18;
+const int APROP_DamageFactor = 24;
+const int APROP_Height = 35;
+const int APROP_Radius = 36;
+const int APROP_Reactiontime = 37;
+const int APROP_MeleeRange = 38;
+
+// APROP_RenderStyle values
+const int STYLE_None = 0;	             // Do not draw
+const int STYLE_Normal = 1;	             // Normal; just copy the image to the screen
+const int STYLE_Fuzzy = 2;	             // Draw silhouette using "fuzz" effect
+const int STYLE_SoulTrans = 3;	         // Draw translucent with amount in r_transsouls
+const int STYLE_OptFuzzy = 4;	         // Draw as fuzzy, translucent or shadow, based on user preference
+const int STYLE_Stencil = 5;	         // Draw as solid color
+const int STYLE_AddStencil = 6;	         // Draw as additive solid color
+const int STYLE_AddShaded = 7;	         // 
+const int STYLE_Translucent = 64;	     // Draw translucent
+const int STYLE_Add = 65;	             // Draw additive
+const int STYLE_Shaded = 66;	         // 
+const int STYLE_TranslucentStencil = 67;
+const int STYLE_Shadow = 68;	         // Draw dark translucent stencil
+const int STYLE_Subtract = 69;           // Draw subtractive
+
+// Stickylift modes
+const int STICKYMODE_GUTSLIFT = 0;
+const int STICKYMODE_MAGFLY   = 1;
+
+// Client CVar checks
+const int CLCVAR_GIBS = 1;
+
+const int SVCVAR_HAZARD = 1;
+
+// used for resetting `offset` calls.
+const int WRF_RESETOFFSET = WRF_NOFIRE|WRF_DISABLESWITCH;
+
+const int RUNE_STRENGTH = 0;
+const int RUNE_RAGE = 1;
+const int RUNE_DRAIN = 2;
+const int RUNE_SPREAD = 3;
+const int RUNE_RESISTANCE = 4;
+const int RUNE_REGENERATION = 5;
+const int RUNE_PROSPERITY = 6;
+const int RUNE_REFLECTION = 7;
+const int RUNE_HIGHJUMP = 8;
+const int RUNE_HASTE = 9;
+
+const int JUMPP_ADDSUB = 0;
+const int JUMPP_INFINITE = 1;
+const int JUMPP_DISABLE = 2;
+
+const int USP_TOGGLEON = 1;
+const int USP_TOGGLEOFF_DAMAGE = 0;
+const int USP_TOGGLEOFF_KILL = 2;
+const int USP_TOGGLEOFF_TELEPORT = 3;
+const int USP_TOGGLEOFF_NONE = 4;
+
+const int RS_NORM = 0;
+const int RS_SAMETEAM = 1;
+const int RS_ARTITELEPORT = 2;
+
+const int HF_WEP = 0;
+const int HF_WEP_GRAB = 1;
+const int HF_WEP_PICKUP = 2;
+const int HF_ITEM = 3;
+const int HF_ITEM_GRAB = 4;
+const int HF_ITEM_PICKUP = 5;
+const int HF_GIFTBOX = 6;
+const int HF_FLAG = 7;
+const int HF_PILLAR = 8;
+const int HF_TERMINATOR = 9;
+const int HF_TERMINATOR_PICKUP = 10;
+const int HF_POSSESSION = 11;
+const int HF_POSSESSION_PICKUP = 12;
+const int HF_PLAYER_SPAWN = 13;
+const int HF_PLAYER_DEATH = 14;
+const int HF_PROJ = 15;
+const int HF_PROJCLIENT = 16;
+const int HF_JUMP_NONSPECIFIC = 17;
+const int HF_JUMP_PRESSED = 18;
+const int HF_JUMP_HELD = 19;
+const int HF_JUMP_RELEASED = 20;
+const int HF_JUMP_IDLE = 21;
+const int HF_ACTOR_DAMAGED = 22;
+const int HF_ACTOR_DAMAGED_PREMOD = 23;
+const int HF_DOMINATION_CENTER = 24;
+const int HF_DOMINATION_VERTEX = 25;
+const int HF_HEAL_CHECK = 26;
+const int HF_HEAL_PREMOD = 27;
+const int HF_HEAL = 28;
+const int HF_HEAL_SUCCESS = 29;
+const int HF_AMMO_CHOOSE = 30;
+const int HF_AMMO_CHECK = 31;
+const int HF_AMMO_PREMOD = 32;
+const int HF_AMMO = 33;
+const int HF_AMMO_SUCCESS = 34;
+const int HF_HITSTOP_PREMOD = 35;
+const int HF_HITSTOP = 36;
+const int HF_FLING_PREMOD = 37;
+const int HF_FLING = 38;
+const int HF_DASH_PREMOD = 39;
+const int HF_DASH = 40;
+const int HF_UI_TICK_PLAYER = 41;
+const int HF_UI_TICK_ALWAYS = 42;
+const int HF_DOMINATION_CONTEST = 43;
+const int HF_DOMINATION_PRECONTROL = 44;
+const int HF_DOMINATION_CONTROL = 45;
+const int HF_DOMINATION_POINT = 46;
+const int HF_WEP_SELECTED = 47;
+const int HF_WEP_DESELECTED = 48;
+
+const int SFT_WEP = 0;
+const int SFT_ITEM = 1;
+const int SFT_PARTYBALL = 2;
+const int SFT_FLAG = 3;
+const int SFT_PROJ = 4;
+const int SFT_PROJCLIENT = 5;
+const int SFT_PILLAR = 6;
+
+const int PLN_TID = 1000;
+const int PLN_TARGETPOINT = 1100;
+const int PLN_RESPAWN = 2000;
+const int PLN_EXITUNITIMAGE = 3000;
+const int PLN_EDDIETEMP = 3100; // Unused
+const int PLN_EXITUNITPOINT = 4000;
+const int PLN_SPAREBODYCHECKPOINT = 4100;
+const int PLN_TARGETPOINT_OFFSET = PLN_TARGETPOINT - PLN_TID;
+
+// Constants for core_ammopickup -----------------------------------------
+const int APF_ALL = 1;
+const int APF_UNUSED = 2;
+const int APF_TESTONLY = 4;
+
+// getPlayersInRadiusFlags
+// PRF means "Players Radius Flag"
+const int PRF_CUBE           = 1;
+const int PRF_CHECKCOLLISION = 2;
+const int PRF_CLOSESTPOINTER = 4;
+const int PRF_CENTEROFMASS   = 8;
+const int PRF_ALLOWDEAD      = 16;
+
+// core_knockback flags
+const int KNK_AIMED      = 1;
+const int KNK_ADDZTHRUST = 2;
+const int KNK_FLIP       = 4;
+
+// MM8DM custom actor properties
+const int CAPROP_AirJumpZ = 64;
+const int CAPROP_WallJumpZ = 65;
+const int CAPROP_Hitstopfactor = 66;
+const int CAPROP_FlingFactor = 67;
+const int CAPROP_DashFactor = 68;
+const int CAPROP_HealFactor = 69;
+const int CAPROP_ReloadFactor = 70;
+const int CAPROP_AmmoCarryFactor = 71;
+const int CAPROP_StaticDamageFactor = 72;
+const int CAPROP_WallJumpThrust = 73;
+
+const float FIXED = 65536.0;
+
+const int SXF_WEPFXCOLOR = SXF_TRANSFERTRANSLATION|SXF_TRANSFERAMBUSHFLAG;
+
+const int PITCH_FORWARD = 0;
+const int PITCH_DOWN = 90;
+const int PITCH_BACKWARD = 180;
+const int PITCH_UP = 270;
+
+const int FIXED_VAL = 65536;
+
+const int DHS_MAXDIST = 65536;
+const int DHS_NOMIDDLEHEIGHT = DHS_MAXDIST * 2;
+
+// special id stuff??
+const int CSND_PHARAOHCHARGE = 0;
+const int CSND_CRYSTALRELOAD = 1;
+
+// Datatype conversion flags for croc_getactorproperty
+// because fixed data is useless in decorate
+const int DATATYPE_RAW = 0;
+const int DATATYPE_INT = 1;
+
+// Defined constants for circle stuff
+const int PI = 3.141593;
+const int R2 = 1.414213;
+
+// Pit definitions
+const int MOD_WATER = 12;
+const int MOD_SLIME = 13;
+const int MOD_LAVA = 14;
+const int MOD_CRUSH = 15;
+const int MOD_FALLING = 17;
+const int MOD_EXIT = 20;
+const int MOD_ICE = 24;
+const int MOD_MASSACRE = 1000;
+
+// Team denoters for core_alphaprojectile
+const int APROJ_ALL = 0;
+const int APROJ_TEAM = 1;
+const int APROJ_TEAM_ENEMY = 2;
+
+// GetPlayerInput constants (prefixed for compat reasons)
+const int PI_INPUT_OLDBUTTONS      = 0;
+const int PI_INPUT_BUTTONS         = 1;
+const int PI_INPUT_PITCH           = 2;
+const int PI_INPUT_YAW             = 3;
+const int PI_INPUT_ROLL            = 4;
+const int PI_INPUT_FORWARDMOVE     = 5;
+const int PI_INPUT_SIDEMOVE        = 6;
+const int PI_INPUT_UPMOVE          = 7;
+const int PI_MODINPUT_OLDBUTTONS   = 8;
+const int PI_MODINPUT_BUTTONS      = 9;
+const int PI_MODINPUT_PITCH        = 10;
+const int PI_MODINPUT_YAW          = 11;
+const int PI_MODINPUT_ROLL         = 12;
+const int PI_MODINPUT_FORWARDMOVE  = 13;
+const int PI_MODINPUT_SIDEMOVE     = 14;
+const int PI_MODINPUT_UPMOVE       = 15;
+
+const int PI_BT_ATTACK		= 1;
+const int PI_BT_USE		    = 2;
+const int PI_BT_JUMP		= 4;
+const int PI_BT_CROUCH		= 8;
+const int PI_BT_TURN180	    = 16;
+const int PI_BT_ALTATTACK	= 32;
+const int PI_BT_RELOAD		= 64;
+const int PI_BT_ZOOM		= 128;
+const int PI_BT_SPEED		= 256;
+const int PI_BT_STRAFE		= 512;
+const int PI_BT_MOVERIGHT	= 1024;
+const int PI_BT_MOVELEFT	= 2048;
+const int PI_BT_BACK		= 4096;
+const int PI_BT_FORWARD	    = 8192;
+const int PI_BT_RIGHT		= 16384;
+const int PI_BT_LEFT		= 32768;
+const int PI_BT_LOOKUP		= 65536;
+const int PI_BT_LOOKDOWN	= 131072;
+const int PI_BT_MOVEUP		= 262144;
+const int PI_BT_MOVEDOWN	= 524288;
+const int PI_BT_SHOWSCORES	= 1048576;
+const int PI_BT_USER1		= 2097152;
+const int PI_BT_USER2		= 4194304;
+const int PI_BT_USER3		= 8388608;
+const int PI_BT_USER4		= 16777216;
+
+// Constants for the scaled fling/dash scripts
+// Recoil
+const int RCS_FIXED = 1 << 31;  // New flags in these functions count down from max slot to ensure future compat
+const int RCS_UNSCALED = 1 << 30;
+
+// Thrust Thing
+const int TTS_NOLIMIT = 1;
+const int TTS_FIXED = 1 << 31;
+const int TTS_UNSCALED = 1 << 30;
+
+// Thrust Thing Z
+const int TTZS_UP = 0;
+const int TTZS_DOWN = 1;
+const int TTZS_FIXED = 1 << 31;
+const int TTZS_UNSCALED = 1 << 30;
+
+const int TTZS_SET = 0; // these are on a separate field
+const int TTZS_ADD = 1;
+
+// Change Velocity
+const int CVFS_RELATIVE  = 1;
+const int CVFS_REPLACE   = 2;
+// Tell ACS this axis has a decimal value.
+const int CVFS_FIXEDX    = 1 << 31; // X Axis
+const int CVFS_FIXEDY    = 1 << 30; // Y Axis
+const int CVFS_FIXEDZ    = 1 << 29;  // Z Axis
+const int CVFS_FIXED     = CVFS_FIXEDX|CVFS_FIXEDY|CVFS_FIXEDZ; // All axes; If you trace this, check for individual flags.
+// Tell ACS to ignore scaling on this axis.
+const int CVFS_UNSCALEDX = 1 << 28; // X Axis
+const int CVFS_UNSCALEDY = 1 << 27; // Y Axis
+const int CVFS_UNSCALEDZ = 1 << 26;  // Z Axis
+const int CVFS_UNSCALED  = CVFS_UNSCALEDX|CVFS_UNSCALEDY|CVFS_UNSCALEDZ; // All axes; If you trace this, check for individual flags.

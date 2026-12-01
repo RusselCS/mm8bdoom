@@ -215,6 +215,7 @@ script "satanium_actortranslationcorrection" OPEN CLIENTSIDE
     // createFullTranslation(CLR_SATANIUM_CORRECT);
 
     CreateTranslation(CLR_SATANIUM_DMG, 0:255=[255,255,255]:[255,255,255]);
+    DefineHookFunction(DTADD_HF_PROJCLIENT, "satanium_setbasetranslation", 0.0);
 }
 
 int currTranslation = CLR_SATANIUM_START;
@@ -241,11 +242,13 @@ int memoryHeld = 0;
 
 script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
 {
-    if(GetUserCvar(ConsolePlayerNumber(), "satanium_disableactorcolors"))
-        terminate;
-    if(CheckForVar("user_nativeTranslation"))
-        terminate;
+    if(GetUserCvar(ConsolePlayerNumber(), "satanium_disableactorcolors")) terminate;
+    if(CheckForVar("user_nativeTranslation")) terminate;
+    if(CheckFlag(0, "AMBUSH")) terminate;
     while(actors[0] == 0) delay(1);
+
+    if(CheckInventory("Satanium_TranslationGiven") > 0) terminate;
+    GiveInventory("Satanium_TranslationGiven", 1);
 
     str act = GetActorClass(0);
     int mem = cloudInfo[act];
