@@ -229,6 +229,8 @@ script "satanium_colorfix" (int e, int a, int b) EVENT
 {
     if(e != GAMEEVENT_ACTOR_SPAWNED)
         terminate;
+    if(ClassifyActor(0) & ACTOR_MISSILE)
+        terminate;
 
     CallACS("satanium_setbasetranslation");
 }
@@ -246,9 +248,6 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
     if(CheckForVar("user_nativeTranslation")) terminate;
     if(CheckFlag(0, "AMBUSH") && CheckFlag(0, "CLIENTSIDEONLY")) terminate;
     while(actors[0] == 0) delay(1);
-
-    if(CheckInventory("Satanium_TranslationGiven") > 0) terminate;
-    GiveInventory("Satanium_TranslationGiven", 1);
 
     str act = GetActorClass(0);
     int mem = cloudInfo[act];

@@ -595,7 +595,6 @@ script "satanium_handlemonster_fixonhit" (int e, int dmg, int type)
 
 script "satanium_switchhitter" (void)
 {
-    CallACS("core_changeactorflag", "AMBUSH", true);
     int vx, vy, vz;
     int x, y, z;
 

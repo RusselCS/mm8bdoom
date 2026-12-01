@@ -11,17 +11,10 @@
 
 script "satanium_effect_open" OPEN
 {
-    DefineHookFunction(DTADD_HF_PROJ, "satanium_fx_projectileflags", 0.0);
-    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_fx_monsterblood", 0.0);
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_fx_monsterblood", -65536.5);
 }
 
 // SPLATTERING --------------------------------------------------------------------------------------------------------
-
-script "satanium_fx_projectileflags" (void)
-{
-    ACS_NamedExecuteWithResult("core_changeactorflag", "BLOODSPLATTER", false);
-    ACS_NamedExecuteWithResult("core_changeactorflag", "BLOODLESSIMPACT", true);
-}
 
 int vilesActive = 0;
 int trackedViles[1000][4];
