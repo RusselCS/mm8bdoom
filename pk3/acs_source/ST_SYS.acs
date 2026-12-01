@@ -103,3 +103,28 @@ script "satanium_transferpointers" (int src, int dest, int srcptr, int destptr)
 }
 
 script "satanium_transferpointers_get" (int slot) { SetResultValue(transferPointerStats[slot]); }
+
+script "satanium_pistolstart_unloading" UNLOADING
+{
+    if(!GetCvar("sv_satanium_enforcepistolstart"))
+        terminate;
+
+    SetCvar("_satanium_mapreset", true);
+}
+
+script "satanium_pistolstart_open" OPEN
+{
+    if(!GetCvar("_satanium_mapreset"))
+        terminate;
+
+    SetCvar("_satanium_mapreset", false);
+    ResetMap();
+}
+
+script "satanium_fuckedup" (int a, int b, int c) EVENT
+{
+    if(a != GAMEEVENT_ACTOR_SPAWNED) terminate;
+    // Log(s:GetActorClass(0));
+
+    // SpawnForced("Satanium_VoodooDollHandler", 0, 0, 0, 0, 0);
+}
