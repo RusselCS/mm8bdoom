@@ -21,9 +21,8 @@ int translationPalette[256][3];
 
 script "satanium_findPalette" OPEN CLIENTSIDE BUSY
 {
-    if(activePalette[PAL_INIT]) {
+    if(activePalette[PAL_INIT])
         terminate;
-    }
 
     int lastIdx, curIdx;
     curIdx = -1;
@@ -40,9 +39,9 @@ script "satanium_findPalette" OPEN CLIENTSIDE BUSY
     LumpClose(lastIdx);
 
     activePalette[PAL_INIT] = true;
-    activePalette[PAL_CYAN] = closestColorFrom8BDM(192);
-    activePalette[PAL_BLUE] = closestColorFrom8BDM(198);
-    activePalette[PAL_BLACK] = closestColorFrom8BDM(0);
+    activePalette[PAL_CYAN] = megaPalToPlayPal(192);
+    activePalette[PAL_BLUE] = megaPalToPlayPal(198);
+    activePalette[PAL_BLACK] = megaPalToPlayPal(0);
 
     CreateTranslation(CLR_SATANIUM_RES1, 0:255=[0,0,0]:[0,0,0]);
     CreateTranslation(CLR_SATANIUM_BLANK, 0:255=0:255);
@@ -51,9 +50,9 @@ script "satanium_findPalette" OPEN CLIENTSIDE BUSY
 
     for(int i = 1; i < 3; i++) {
         for(int color = 0; color < 256; color++) {
-            int r = i*activePaletteSlot(color, 0)/3;
-            int g = i*activePaletteSlot(color, 1)/3;
-            int b = i*activePaletteSlot(color, 2)/3;
+            int r = i*playPal(color, 0)/3;
+            int g = i*playPal(color, 1)/3;
+            int b = i*playPal(color, 2)/3;
 
             int d = r*r + g*g + b*b;
 
@@ -75,31 +74,24 @@ function int tr(int triplet) { return UnpackByte1(triplet); }
 function int tg(int triplet) { return UnpackByte2(triplet); }
 function int tb(int triplet) { return UnpackByte3(triplet); }
 
-int megaPalToPlayPal[256];
-
-function int closestColorFrom8BDM(int idx)
+int megapal_playpal[256];
+function int megaPalToPlayPal(int idx)
 {
-    if(megaPalToPlayPal[idx] != 0)
-        return megaPalToPlayPal[idx]-1;
+    if(megapal_playpal[idx] != 0)
+        return megapal_playpal[idx]-1;
 
-    if(!IsRGB(idx)) {
-        int r = megapal[idx][0];
-        int g = megapal[idx][1];
-        int b = megapal[idx][2];
-    } else {
-        r = tr(idx);
-        g = tg(idx);
-        b = tb(idx);
-    }
+    int r = megapal(idx, 0);
+    int g = megapal(idx, 1);
+    int b = megapal(idx, 2);
 
     int bestcolor = 0;
     int bestdist = 257*257+257*257+257*257;
 
     for (int color = 0; color < 256; color++)
     {
-        int x = r - activePaletteSlot(color, 0);
-        int y = g - activePaletteSlot(color, 1);
-        int z = b - activePaletteSlot(color, 2);
+        int x = r - playPal(color, 0);
+        int y = g - playPal(color, 1);
+        int z = b - playPal(color, 2);
         int dist = x*x + y*y + z*z;
         if (dist < bestdist)
         {
@@ -110,14 +102,44 @@ function int closestColorFrom8BDM(int idx)
             bestcolor = color;
         }
     }
-    megaPalToPlayPal[idx] = bestColor+1;
+    megapal_playpal[idx] = bestColor+1;
     return bestcolor;
 }
 
-function int activePaletteSlot(int idx, int slot)
+int playpal_megapal[256];
+function int playPalToMegaPal(int idx)
 {
-    return activePalette[(idx*3)+slot];
+    if(playpal_megapal[idx] != 0)
+        return playpal_megapal[idx]-1;
+
+    int r = playPal(idx, 0);
+    int g = playPal(idx, 1);
+    int b = playPal(idx, 2);
+
+    int bestcolor = 0;
+    int bestdist = 257*257+257*257+257*257;
+
+    for (int color = 0; color < 256; color++)
+    {
+        int x = r - megapal(color, 0);
+        int y = g - megapal(color, 1);
+        int z = b - megapal(color, 2);
+        int dist = x*x + y*y + z*z;
+        if (dist < bestdist)
+        {
+            if (dist == 0)
+                return color;
+
+            bestdist = dist;
+            bestcolor = color;
+        }
+    }
+    playpal_megapal[idx] = bestColor+1;
+    return bestcolor;
 }
+
+function int megapal(int idx, int slot) { return palette_data[idx][slot]; }
+function int playPal(int idx, int slot) { return activePalette[(idx*3)+slot]; }
 
 // replacements for the core define script
 script "satanium_CreatePlayerTranslation" (int id, int cyan, int blue)
@@ -130,17 +152,17 @@ script "satanium_CreatePlayerTranslation" (int id, int cyan, int blue)
 	} else if (IsRGB(cyan)) {
 		CreateTranslation(id,
 			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[UnpackByte1(cyan), UnpackByte2(cyan), UnpackByte3(cyan)]:[UnpackByte1(cyan), UnpackByte2(cyan), UnpackByte3(cyan)],
-			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[megapal[blue][0],megapal[blue][1],megapal[blue][2]]:[megapal[blue][0],megapal[blue][1],megapal[blue][2]]
+			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[palette_data[blue][0],palette_data[blue][1],palette_data[blue][2]]:[palette_data[blue][0],palette_data[blue][1],palette_data[blue][2]]
 		);
 	} else if (IsRGB(blue)) {
 		CreateTranslation(id,
-			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[megapal[cyan][0],megapal[cyan][1],megapal[cyan][2]]:[megapal[cyan][0],megapal[cyan][1],megapal[cyan][2]],
+			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[palette_data[cyan][0],palette_data[cyan][1],palette_data[cyan][2]]:[palette_data[cyan][0],palette_data[cyan][1],palette_data[cyan][2]],
 			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[UnpackByte1(blue), UnpackByte2(blue), UnpackByte3(blue)]:[UnpackByte1(blue), UnpackByte2(blue), UnpackByte3(blue)]
 		);
 	} else {
 		CreateTranslation(id,
-			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[megapal[cyan][0],megapal[cyan][1],megapal[cyan][2]]:[megapal[cyan][0],megapal[cyan][1],megapal[cyan][2]],
-			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[megapal[blue][0],megapal[blue][1],megapal[blue][2]]:[megapal[blue][0],megapal[blue][1],megapal[blue][2]]
+			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[palette_data[cyan][0],palette_data[cyan][1],palette_data[cyan][2]]:[palette_data[cyan][0],palette_data[cyan][1],palette_data[cyan][2]],
+			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[palette_data[blue][0],palette_data[blue][1],palette_data[blue][2]]:[palette_data[blue][0],palette_data[blue][1],palette_data[blue][2]]
 		);
 	}
 }
@@ -151,28 +173,28 @@ script "satanium_CreatePlayerTranslationGlow" (int id, int cyan, int blue, int b
 
     for(int i = 0; i < 256; i++) {
         if(i == activePalette[PAL_CYAN]) {
-            translationPalette[i][0] = IsRGB(cyan) ? UnpackByte1(cyan) : megapal[cyan][0];
-            translationPalette[i][1] = IsRGB(cyan) ? UnpackByte2(cyan) : megapal[cyan][1];
-            translationPalette[i][2] = IsRGB(cyan) ? UnpackByte3(cyan) : megapal[cyan][2];
+            translationPalette[i][0] = IsRGB(cyan) ? UnpackByte1(cyan) : megapal(cyan, 0);
+            translationPalette[i][1] = IsRGB(cyan) ? UnpackByte2(cyan) : megapal(cyan, 1);
+            translationPalette[i][2] = IsRGB(cyan) ? UnpackByte3(cyan) : megapal(cyan, 2);
             continue;
         }
 
         if(i == activePalette[PAL_BLUE]) {
-            translationPalette[i][0] = IsRGB(blue) ? UnpackByte1(blue) : megapal[blue][0];
-            translationPalette[i][1] = IsRGB(blue) ? UnpackByte2(blue) : megapal[blue][1];
-            translationPalette[i][2] = IsRGB(blue) ? UnpackByte3(blue) : megapal[blue][2];
+            translationPalette[i][0] = IsRGB(blue) ? UnpackByte1(blue) : megapal(blue, 0);
+            translationPalette[i][1] = IsRGB(blue) ? UnpackByte2(blue) : megapal(blue, 1);
+            translationPalette[i][2] = IsRGB(blue) ? UnpackByte3(blue) : megapal(blue, 2);
             continue;
         }
 
-        int r = activePaletteSlot(i, 0);
-        int g = activePaletteSlot(i, 1);
-        int b = activePaletteSlot(i, 2);
+        int r = playPal(i, 0);
+        int g = playPal(i, 1);
+        int b = playPal(i, 2);
         int d = r*r + g*g + b*b;
 
         if(d <= blackThreshold) {
-            translationPalette[i][0] = IsRGB(black) ? UnpackByte1(black) : megapal[black][0];
-            translationPalette[i][1] = IsRGB(black) ? UnpackByte2(black) : megapal[black][1];
-            translationPalette[i][2] = IsRGB(black) ? UnpackByte3(black) : megapal[black][2];
+            translationPalette[i][0] = IsRGB(black) ? UnpackByte1(black) : megapal(black, 0);
+            translationPalette[i][1] = IsRGB(black) ? UnpackByte2(black) : megapal(black, 1);
+            translationPalette[i][2] = IsRGB(black) ? UnpackByte3(black) : megapal(black, 2);
         } else {
             translationPalette[i][0] = r;
             translationPalette[i][1] = g;
@@ -186,9 +208,9 @@ script "satanium_CreatePlayerTranslationGlow" (int id, int cyan, int blue, int b
 script "satanium_actortranslationcorrection" OPEN CLIENTSIDE
 {
     // for(int i = 0; i < 256; i++) {
-    //     translationPalette[i][0] = megapal[i][0];
-    //     translationPalette[i][1] = megapal[i][1];
-    //     translationPalette[i][2] = megapal[i][2];
+    //     translationPalette[i][0] = megapal(i, 0);
+    //     translationPalette[i][1] = megapal(i, 1);
+    //     translationPalette[i][2] = megapal(i, 2);
     // }
     // createFullTranslation(CLR_SATANIUM_CORRECT);
 
@@ -339,8 +361,8 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
         if(ranges[i][0] == 0)
             break;
 
-        int start = closestColorFrom8BDM(ranges[i][0]-1);
-        int end = closestColorFrom8BDM(ranges[i][3]-1);
+        int start = megaPalToPlayPal(ranges[i][0]-1);
+        int end = megaPalToPlayPal(ranges[i][3]-1);
 
         int bot = min(start, end);
         int top = max(start, end);
@@ -354,43 +376,44 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
             int topg = ranges[i][10]-1;
             int topb = ranges[i][11]-1;
         } else {
-            botr = megapal[ranges[i][6]-1][0];
-            botg = megapal[ranges[i][6]-1][1];
-            botb = megapal[ranges[i][6]-1][2];
-            topr = megapal[ranges[i][9]-1][0];
-            topg = megapal[ranges[i][9]-1][1];
-            topb = megapal[ranges[i][9]-1][2];
+            botr = megapal(ranges[i][6]-1, 0);
+            botg = megapal(ranges[i][6]-1, 1);
+            botb = megapal(ranges[i][6]-1, 2);
+            topr = megapal(ranges[i][9]-1, 0);
+            topg = megapal(ranges[i][9]-1, 1);
+            topb = megapal(ranges[i][9]-1, 2);
         }
 
         int c = top-bot+1;
-        int diffr = (topr-botr)/c;
-        int diffg = (topg-botg)/c;
-        int diffb = (topb-botb)/c;
+        int diffr = topr-botr;
+        int diffg = topg-botg;
+        int diffb = topb-botb;
 
         for(int j = 0; j < c; j++)
         {
             int p = bot + j;
-            translationPalette[p][0] = diffr*j+botr;
-            translationPalette[p][1] = diffg*j+botg;
-            translationPalette[p][2] = diffb*j+botb;
+            translationPalette[p][0] = j*diffr/c+botr;
+            translationPalette[p][1] = j*diffg/c+botg;
+            translationPalette[p][2] = j*diffb/c+botb;
             ranges[p][1] = -1;
         }
     }
 
     for(i = 0; i < 256; i++) {
-        p = closestColorFrom8BDM(i);
-        if(ranges[p][1] == -1)
-            continue;
-        translationPalette[p][0] = megapal[i][0];
-        translationPalette[p][1] = megapal[i][1];
-        translationPalette[p][2] = megapal[i][2];
+        p = megaPalToPlayPal(i);
+        if(ranges[p][1] == -1) continue;
+        translationPalette[p][0] = megaPal(i, 0);
+        translationPalette[p][1] = megaPal(i, 1);
+        translationPalette[p][2] = megaPal(i, 2);
         ranges[p][1] = -1;
     }
 
     for(i = 0; i < 256; i++) {
-        if(ranges[i][1] == -1)
-            continue;
-        Log(s:"missed color ", i:i);
+        if(ranges[i][1] == -1) continue;
+        p = playPalToMegaPal(i);
+        translationPalette[i][0] = megaPal(p, 0);
+        translationPalette[i][1] = megaPal(p, 1);
+        translationPalette[i][2] = megaPal(p, 2);
     }
 
     int finalVal = newTranslationId();
