@@ -202,8 +202,6 @@ actor Satanium_Pentagram_Floor : BasicGraphicEffect
     }
 }
 
-actor ArchvileFire_Gone : ArchvileFire replaces ArchvileFire { renderstyle "none" }
-
 actor Satanium_Pentagram_Raise : Satanium_Pentagram_Floor
 {
     renderstyle "add"
@@ -286,3 +284,13 @@ actor satanium_setbasetranslation_ci : CustomInventory
 // Pointer timers
 actor Satanium_PointerStart : Powerup { powerup.duration 0x7FFFFFFD }
 actor Satanium_PointerEnd : Powerup { powerup.duration 4 }
+
+actor Satanium_TeleportFog : TeleportFog replaces TeleportFog
+{
+    States
+    {
+    Spawn:
+        TFG1 ABABCDEFGHIJ 6 Bright
+        stop
+    }
+}
