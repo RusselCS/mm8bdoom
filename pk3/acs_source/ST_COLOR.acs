@@ -75,8 +75,13 @@ function int tr(int triplet) { return UnpackByte1(triplet); }
 function int tg(int triplet) { return UnpackByte2(triplet); }
 function int tb(int triplet) { return UnpackByte3(triplet); }
 
+int megaPalToPlayPal[256];
+
 function int closestColorFrom8BDM(int idx)
 {
+    if(megaPalToPlayPal[idx] != 0)
+        return megaPalToPlayPal[idx]-1;
+
     if(!IsRGB(idx)) {
         int r = megapal[idx][0];
         int g = megapal[idx][1];
@@ -105,6 +110,7 @@ function int closestColorFrom8BDM(int idx)
             bestcolor = color;
         }
     }
+    megaPalToPlayPal[idx] = bestColor+1;
     return bestcolor;
 }
 
@@ -175,6 +181,274 @@ script "satanium_CreatePlayerTranslationGlow" (int id, int cyan, int blue, int b
     }
 
     createFullTranslation(id);
+}
+
+script "satanium_actortranslationcorrection" OPEN CLIENTSIDE
+{
+    // for(int i = 0; i < 256; i++) {
+    //     translationPalette[i][0] = megapal[i][0];
+    //     translationPalette[i][1] = megapal[i][1];
+    //     translationPalette[i][2] = megapal[i][2];
+    // }
+    // createFullTranslation(CLR_SATANIUM_CORRECT);
+
+    CreateTranslation(CLR_SATANIUM_DMG, 0:255=[255,255,255]:[255,255,255]);
+}
+
+int currTranslation = CLR_SATANIUM_START;
+function int newTranslationId(void)
+{
+    return currTranslation++;
+}
+
+world str 22: actors[];
+script "satanium_colorfix" (int e, int a, int b) EVENT
+{
+    if(e != GAMEEVENT_ACTOR_SPAWNED)
+        terminate;
+
+    CallACS("satanium_setbasetranslation");
+}
+
+int colorCount = 0;
+str colorCvars[65535-CLR_SATANIUM_START];
+
+world int GLB_COLORS: cloudInfo[];
+str holdInMemory[65536][2];
+int memoryHeld = 0;
+
+script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
+{
+    if(GetUserCvar(ConsolePlayerNumber(), "satanium_disableactorcolors"))
+        terminate;
+    if(CheckForVar("user_nativeTranslation"))
+        terminate;
+    while(actors[0] == 0) delay(1);
+
+    str act = GetActorClass(0);
+    int mem = cloudInfo[act];
+    if(mem != 0) {
+        if(holdInMemory[mem][0] == act) {
+            if(holdInMemory[mem][1] < 0) terminate;
+            Thing_SetTranslation(0, holdInMemory[mem][1]);
+            terminate;
+        }
+    }
+
+    // Log(s:"New Actor: ", s:act);
+    str trns = CallACS("satanium_getactorfield", act, FIELD_TRANSLATION);
+    // Log(s:"Successfully found all the required info...");
+    if(trns == 0) {
+        cloudInfo[act] = memoryHeld;
+        holdInMemory[memoryHeld][0] = act;
+        holdInMemory[memoryHeld][1] = -1;
+        memoryHeld++;
+        terminate;
+    }
+    if(StrLen(trns) == 0) {
+        cloudInfo[act] = memoryHeld;
+        holdInMemory[memoryHeld][0] = act;
+        holdInMemory[memoryHeld][1] = -1;
+        memoryHeld++;
+        terminate;
+    }
+    if(StrCmp(trns, "None") == 0) {
+        cloudInfo[act] = memoryHeld;
+        holdInMemory[memoryHeld][0] = act;
+        holdInMemory[memoryHeld][1] = -1;
+        memoryHeld++;
+        terminate;
+    }
+
+    int seq[1000]; // unsure how long this should be?
+    int l = StrLen(trns);
+    StrCpy(a:seq, trns);
+    if(l > 1000) {
+        Log(s:act, s:"'s translation is too long!!");
+    }
+
+    int ranges[256][12];
+    // source start r
+    // source start g
+    // source start b
+    // source end r
+    // source end g
+    // source end b
+    // dest start r
+    // dest start g
+    // dest start b
+    // dest end r
+    // dest end g
+    // dest end b
+
+    int idx = 0;
+
+    int currNumber = 0;
+    int w = 0;
+    int s = 3;
+    int o = 6;
+
+    bool inBlock = false;
+
+    for(int i = 0; i < l; i++)
+    {
+        // Log(i:i);
+        if(!inBlock) {
+            if(seq[i] == '"')
+                inBlock = true;
+
+            if(seq[i] == ',')
+                w = 0;
+
+            continue;
+        }
+
+        if(seq[i] == '"') {
+            ranges[idx][w] = 1+currNumber;
+            currNumber = 0;
+            inBlock = false;
+            w = 0;
+            idx++;
+            continue;
+        }
+
+        s = 3 - (w % 3);
+        o = 6 - (w % 6);
+        int t = trnsControl(seq[i]);
+
+        if(t == 0) continue;
+
+        if(t == 1) {
+            currNumber *= 10;
+            currNumber += seq[i]-'0';
+            continue;
+        }
+
+        if(t > 1) {
+            ranges[idx][w] = 1+currNumber;
+            currNumber = 0;
+        }
+
+        if(t == 2) w ++;   // iterate one
+        if(t == 3) w += s; // iterate next slot
+        if(t == 4) w += o; // iterate next slot
+    }
+
+    for(i = idx-1; i > -1; i--) {
+        // The colors are indexed from 1 to allow uninitialized values to just die immediately.
+        if(ranges[i][0] == 0)
+            break;
+
+        int start = closestColorFrom8BDM(ranges[i][0]-1);
+        int end = closestColorFrom8BDM(ranges[i][3]-1);
+
+        int bot = min(start, end);
+        int top = max(start, end);
+
+        if(ranges[i][7] != 0) {
+            int botr = ranges[i][6]-1;
+            int botg = ranges[i][7]-1;
+            int botb = ranges[i][8]-1;
+
+            int topr = ranges[i][9]-1;
+            int topg = ranges[i][10]-1;
+            int topb = ranges[i][11]-1;
+        } else {
+            botr = megapal[ranges[i][6]-1][0];
+            botg = megapal[ranges[i][6]-1][1];
+            botb = megapal[ranges[i][6]-1][2];
+            topr = megapal[ranges[i][9]-1][0];
+            topg = megapal[ranges[i][9]-1][1];
+            topb = megapal[ranges[i][9]-1][2];
+        }
+
+        int c = top-bot+1;
+        int diffr = (topr-botr)/c;
+        int diffg = (topg-botg)/c;
+        int diffb = (topb-botb)/c;
+
+        for(int j = 0; j < c; j++)
+        {
+            int p = bot + j;
+            translationPalette[p][0] = diffr*j+botr;
+            translationPalette[p][1] = diffg*j+botg;
+            translationPalette[p][2] = diffb*j+botb;
+            ranges[p][1] = -1;
+        }
+    }
+
+    for(i = 0; i < 256; i++) {
+        p = closestColorFrom8BDM(i);
+        if(ranges[p][1] == -1)
+            continue;
+        translationPalette[p][0] = megapal[i][0];
+        translationPalette[p][1] = megapal[i][1];
+        translationPalette[p][2] = megapal[i][2];
+        ranges[p][1] = -1;
+    }
+
+    for(i = 0; i < 256; i++) {
+        if(ranges[i][1] == -1)
+            continue;
+        Log(s:"missed color ", i:i);
+    }
+
+    int finalVal = newTranslationId();
+
+    createFullTranslation(finalVal);
+    Thing_SetTranslation(0, finalVal);
+
+    cloudInfo[act] = memoryHeld;
+    holdInMemory[memoryHeld][0] = act;
+    holdInMemory[memoryHeld][1] = finalVal;
+    memoryHeld++;
+}
+
+script "satanium_clearbasetranslations" UNLOADING
+{
+    for(int i = 0; i < memoryHeld; i++)
+    {
+        cloudInfo[holdInMemory[i][0]] = 0;
+    }
+}
+
+function int isNumber(int ch) { return ch >= '0' && ch <= '9'; }
+
+function int trnsControl(int ch)
+{
+    if(isNumber(ch)) return 1;
+    if(ch == ',') return 2;
+    if(ch == ':') return 3;
+    if(ch == '=') return 3;
+    return 0;
+}
+
+int weColorReset = false;
+script "satanium_weaponenergycolor" (int tid, int pln)
+{
+    if(pln < 0) {
+        if(!weColorReset) {
+            weColorReset = true;
+            GiveActorInventory(999, "satanium_setbasetranslation_ci", 1);
+        }
+        terminate;
+    }
+
+    SetActivatorToPlayer(pln);
+
+    if(GetUserCvar(ConsolePlayerNumber(), "mm8bdm_noenergycolors")) {
+        if(!weColorReset) {
+            weColorReset = true;
+            GiveActorInventory(999, "satanium_setbasetranslation_ci", 1);
+        }
+    } else {
+        if(weColorReset)
+            weColorReset = false;
+
+        Thing_SetTranslation(999, -1);
+    }
+
+    Thing_SetTranslation(pln + PLN_EXITUNITIMAGE, -1);
 }
 
 function void createFullTranslation(int id) {
@@ -438,262 +712,3 @@ function void createFullTranslation(int id) {
     );
 }
 
-script "satanium_actortranslationcorrection" OPEN CLIENTSIDE
-{
-    // for(int i = 0; i < 256; i++) {
-    //     translationPalette[i][0] = megapal[i][0];
-    //     translationPalette[i][1] = megapal[i][1];
-    //     translationPalette[i][2] = megapal[i][2];
-    // }
-    // createFullTranslation(CLR_SATANIUM_CORRECT);
-
-    CreateTranslation(CLR_SATANIUM_DMG, 0:255=[255,255,255]:[255,255,255]);
-}
-
-int currTranslation = CLR_SATANIUM_START;
-function int newTranslationId(void)
-{
-    return currTranslation++;
-}
-
-world str 22: actors[];
-script "satanium_colorfix" (int e, int a, int b) EVENT
-{
-    if(e != GAMEEVENT_ACTOR_SPAWNED)
-        terminate;
-
-    CallACS("satanium_setbasetranslation");
-}
-
-int colorCount = 0;
-str colorCvars[65535-CLR_SATANIUM_START];
-
-world int GLB_COLORS: cloudInfo[];
-str holdInMemory[65536][2];
-int memoryHeld = 0;
-
-script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
-{
-    if(GetUserCvar(ConsolePlayerNumber(), "satanium_disableactorcolors"))
-        terminate;
-    if(CheckForVar("user_nativeTranslation"))
-        terminate;
-    while(actors[0] == 0) delay(1);
-
-    str act = GetActorClass(0);
-    int mem = cloudInfo[act];
-    if(mem != 0) {
-        if(holdInMemory[mem][0] == act) {
-            if(holdInMemory[mem][1] < 0) terminate;
-            Thing_SetTranslation(0, holdInMemory[mem][1]);
-            terminate;
-        }
-    }
-
-    // Log(s:"New Actor: ", s:act);
-    str trns = CallACS("satanium_getactorfield", act, FIELD_TRANSLATION);
-    // Log(s:"Successfully found all the required info...");
-    if(trns == 0) {
-        cloudInfo[act] = memoryHeld;
-        holdInMemory[memoryHeld][0] = act;
-        holdInMemory[memoryHeld][1] = -1;
-        memoryHeld++;
-        terminate;
-    }
-    if(StrLen(trns) == 0) {
-        cloudInfo[act] = memoryHeld;
-        holdInMemory[memoryHeld][0] = act;
-        holdInMemory[memoryHeld][1] = -1;
-        memoryHeld++;
-        terminate;
-    }
-    if(StrCmp(trns, "None") == 0) {
-        cloudInfo[act] = memoryHeld;
-        holdInMemory[memoryHeld][0] = act;
-        holdInMemory[memoryHeld][1] = -1;
-        memoryHeld++;
-        terminate;
-    }
-
-    int seq[1000]; // unsure how long this should be?
-    int l = StrLen(trns);
-    StrCpy(a:seq, trns);
-    if(l > 1000) {
-        Log(s:act, s:"'s translation is too long!!");
-    }
-
-    int ranges[256][12];
-    // source start r
-    // source start g
-    // source start b
-    // source end r
-    // source end g
-    // source end b
-    // dest start r
-    // dest start g
-    // dest start b
-    // dest end r
-    // dest end g
-    // dest end b
-
-    int idx = 0;
-
-    int currNumber = 0;
-    int w = 0;
-    int s = 3;
-    int o = 6;
-
-    bool inBlock = false;
-
-    for(int i = 0; i < l; i++)
-    {
-        // Log(i:i);
-        if(!inBlock) {
-            if(seq[i] == '"')
-                inBlock = true;
-
-            if(seq[i] == ',')
-                w = 0;
-
-            continue;
-        }
-
-        if(seq[i] == '"') {
-            ranges[idx][w] = 1+currNumber;
-            currNumber = 0;
-            inBlock = false;
-            w = 0;
-            idx++;
-            continue;
-        }
-
-        s = 3 - (w % 3);
-        o = 6 - (w % 6);
-        int t = trnsControl(seq[i]);
-
-        if(t == 0) continue;
-
-        if(t == 1) {
-            currNumber *= 10;
-            currNumber += seq[i]-'0';
-            continue;
-        }
-
-        if(t > 1) {
-            ranges[idx][w] = 1+currNumber;
-            currNumber = 0;
-        }
-
-        if(t == 2) w ++;   // iterate one
-        if(t == 3) w += s; // iterate next slot
-        if(t == 4) w += o; // iterate next slot
-    }
-
-    for(i = idx-1; i > -1; i--) {
-        // The colors are indexed from 1 to allow uninitialized values to just die immediately.
-        if(ranges[i][0] == 0)
-            break;
-
-        int start = closestColorFrom8BDM(ranges[i][0]-1);
-        int end = closestColorFrom8BDM(ranges[i][3]-1);
-
-        int bot = min(start, end);
-        int top = max(start, end);
-
-        if(ranges[i][7] != 0) {
-            int botr = ranges[i][6]-1;
-            int botg = ranges[i][7]-1;
-            int botb = ranges[i][8]-1;
-
-            int topr = ranges[i][9]-1;
-            int topg = ranges[i][10]-1;
-            int topb = ranges[i][11]-1;
-        } else {
-            botr = megapal[ranges[i][6]-1][0];
-            botg = megapal[ranges[i][6]-1][1];
-            botb = megapal[ranges[i][6]-1][2];
-            topr = megapal[ranges[i][9]-1][0];
-            topg = megapal[ranges[i][9]-1][1];
-            topb = megapal[ranges[i][9]-1][2];
-        }
-
-        int c = top-bot+1;
-        int diffr = (topr-botr)/c;
-        int diffg = (topg-botg)/c;
-        int diffb = (topb-botb)/c;
-
-        for(int j = 0; j < c; j++)
-        {
-            int p = bot + j;
-            translationPalette[p][0] = diffr*j+botr;
-            translationPalette[p][1] = diffg*j+botg;
-            translationPalette[p][2] = diffb*j+botb;
-            ranges[p][1] = -1;
-        }
-    }
-
-    for(p = 0; p < 256; p++) {
-        if(ranges[p][1] == -1)
-            continue;
-        translationPalette[p][0] = activePaletteSlot(p, 0);
-        translationPalette[p][1] = activePaletteSlot(p, 1);
-        translationPalette[p][2] = activePaletteSlot(p, 2);
-    }
-
-    int finalVal = newTranslationId();
-
-    createFullTranslation(finalVal);
-    Thing_SetTranslation(0, finalVal);
-
-    cloudInfo[act] = memoryHeld;
-    holdInMemory[memoryHeld][0] = act;
-    holdInMemory[memoryHeld][1] = finalVal;
-    memoryHeld++;
-}
-
-script "satanium_clearbasetranslations" UNLOADING
-{
-    for(int i = 0; i < memoryHeld; i++)
-    {
-        cloudInfo[holdInMemory[i][0]] = 0;
-    }
-}
-
-function int isNumber(int ch) { return ch >= '0' && ch <= '9'; }
-
-function int trnsControl(int ch)
-{
-    if(isNumber(ch)) return 1;
-    if(ch == ',') return 2;
-    if(ch == ':') return 3;
-    if(ch == '=') return 3;
-    return 0;
-}
-
-int weColorReset = false;
-script "satanium_weaponenergycolor" (int tid, int pln)
-{
-    if(pln < 0) {
-        if(!weColorReset) {
-            weColorReset = true;
-            GiveActorInventory(999, "satanium_setbasetranslation_ci", 1);
-        }
-        terminate;
-    }
-
-    SetActivatorToPlayer(pln);
-
-    if(GetUserCvar(ConsolePlayerNumber(), "mm8bdm_noenergycolors")) {
-        if(!weColorReset) {
-            weColorReset = true;
-            GiveActorInventory(999, "satanium_setbasetranslation_ci", 1);
-        }
-    } else {
-        if(weColorReset)
-            weColorReset = false;
-
-        Thing_SetTranslation(999, -1);
-    }
-
-    Thing_SetTranslation(pln + PLN_EXITUNITIMAGE, -1);
-}
