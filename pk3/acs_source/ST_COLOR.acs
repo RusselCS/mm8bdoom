@@ -490,6 +490,7 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
         }
     }
 
+    // Log(s:"New Actor: ", s:act);
     str trns = CallACS("satanium_getactorfield", act, FIELD_TRANSLATION);
     // Log(s:"Successfully found all the required info...");
     if(trns == 0) {
@@ -634,9 +635,9 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
     for(p = 0; p < 256; p++) {
         if(ranges[p][1] == -1)
             continue;
-        translationPalette[p][0] = megapal[p][0];
-        translationPalette[p][1] = megapal[p][1];
-        translationPalette[p][2] = megapal[p][2];
+        translationPalette[p][0] = activePaletteSlot(p, 0);
+        translationPalette[p][1] = activePaletteSlot(p, 1);
+        translationPalette[p][2] = activePaletteSlot(p, 2);
     }
 
     int finalVal = newTranslationId();
