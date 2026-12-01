@@ -468,6 +468,10 @@ script "satanium_colorfix" (int e, int a, int b) EVENT
 int colorCount = 0;
 str colorCvars[65535-CLR_SATANIUM_START];
 
+world int GLB_COLORS: cloudInfo[];
+str holdInMemory[65536][2];
+int memoryHeld = 0;
+
 script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
 {
     if(GetUserCvar(ConsolePlayerNumber(), "satanium_disableactorcolors"))
@@ -477,36 +481,36 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
     while(actors[0] == 0) delay(1);
 
     str act = GetActorClass(0);
-    str cv = StrParam(s:"_SATANIUM_TRNSSTORE_", s:act);
-    int val = GetCVar(cv);
-
-    if(val > 0)
-        if(StrCmp(cv, colorCvars[val-CLR_SATANIUM_START]) != 0)
-            val = 0;
-
-    if(val > 0) {
-        Thing_SetTranslation(0, val);
-        terminate;
+    int mem = cloudInfo[act];
+    if(mem != 0) {
+        if(holdInMemory[mem][0] == act) {
+            if(holdInMemory[mem][1] < 0) terminate;
+            Thing_SetTranslation(0, holdInMemory[mem][1]);
+            terminate;
+        }
     }
-
-    if(val < 0)
-        terminate;
 
     str trns = CallACS("satanium_getactorfield", act, FIELD_TRANSLATION);
     // Log(s:"Successfully found all the required info...");
     if(trns == 0) {
-        // Log(s:"Terminating for 0.");
-        ConsoleCommand(StrParam(s:"set ", s:cv, s:" ", i:-1));
+        cloudInfo[act] = memoryHeld;
+        holdInMemory[memoryHeld][0] = act;
+        holdInMemory[memoryHeld][1] = -1;
+        memoryHeld++;
         terminate;
     }
     if(StrLen(trns) == 0) {
-        // Log(s:"Terminating for no length.");
-        ConsoleCommand(StrParam(s:"set ", s:cv, s:" ", i:-1));
+        cloudInfo[act] = memoryHeld;
+        holdInMemory[memoryHeld][0] = act;
+        holdInMemory[memoryHeld][1] = -1;
+        memoryHeld++;
         terminate;
     }
     if(StrCmp(trns, "None") == 0) {
-        // Log(s:"Terminating for none");
-        ConsoleCommand(StrParam(s:"set ", s:cv, s:" ", i:-1));
+        cloudInfo[act] = memoryHeld;
+        holdInMemory[memoryHeld][0] = act;
+        holdInMemory[memoryHeld][1] = -1;
+        memoryHeld++;
         terminate;
     }
 
@@ -639,15 +643,18 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
 
     createFullTranslation(finalVal);
     Thing_SetTranslation(0, finalVal);
-    ConsoleCommand(StrParam(s:"set ", s:cv, s:" ", i:finalVal));
-    colorCvars[colorCount++] = cv;
+
+    cloudInfo[act] = memoryHeld;
+    holdInMemory[memoryHeld][0] = act;
+    holdInMemory[memoryHeld][1] = finalVal;
+    memoryHeld++;
 }
 
 script "satanium_clearbasetranslations" UNLOADING
 {
-    for(int i = 0; i < colorCount; i++)
+    for(int i = 0; i < memoryHeld; i++)
     {
-        ConsoleCommand(StrParam(s:"set ", s:colorCvars[i], s:" ", i:0));
+        cloudInfo[holdInMemory[i][0]] = 0;
     }
 }
 
