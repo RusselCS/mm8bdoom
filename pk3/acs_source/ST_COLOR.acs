@@ -78,9 +78,9 @@ function int tb(int triplet) { return UnpackByte3(triplet); }
 function int closestColorFrom8BDM(int idx)
 {
     if(!IsRGB(idx)) {
-        int r = palette_data[idx][0];
-        int g = palette_data[idx][1];
-        int b = palette_data[idx][2];
+        int r = megapal[idx][0];
+        int g = megapal[idx][1];
+        int b = megapal[idx][2];
     } else {
         r = tr(idx);
         g = tg(idx);
@@ -124,17 +124,17 @@ script "satanium_CreatePlayerTranslation" (int id, int cyan, int blue)
 	} else if (IsRGB(cyan)) {
 		CreateTranslation(id,
 			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[UnpackByte1(cyan), UnpackByte2(cyan), UnpackByte3(cyan)]:[UnpackByte1(cyan), UnpackByte2(cyan), UnpackByte3(cyan)],
-			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[palette_data[blue][0],palette_data[blue][1],palette_data[blue][2]]:[palette_data[blue][0],palette_data[blue][1],palette_data[blue][2]]
+			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[megapal[blue][0],megapal[blue][1],megapal[blue][2]]:[megapal[blue][0],megapal[blue][1],megapal[blue][2]]
 		);
 	} else if (IsRGB(blue)) {
 		CreateTranslation(id,
-			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[palette_data[cyan][0],palette_data[cyan][1],palette_data[cyan][2]]:[palette_data[cyan][0],palette_data[cyan][1],palette_data[cyan][2]],
+			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[megapal[cyan][0],megapal[cyan][1],megapal[cyan][2]]:[megapal[cyan][0],megapal[cyan][1],megapal[cyan][2]],
 			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[UnpackByte1(blue), UnpackByte2(blue), UnpackByte3(blue)]:[UnpackByte1(blue), UnpackByte2(blue), UnpackByte3(blue)]
 		);
 	} else {
 		CreateTranslation(id,
-			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[palette_data[cyan][0],palette_data[cyan][1],palette_data[cyan][2]]:[palette_data[cyan][0],palette_data[cyan][1],palette_data[cyan][2]],
-			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[palette_data[blue][0],palette_data[blue][1],palette_data[blue][2]]:[palette_data[blue][0],palette_data[blue][1],palette_data[blue][2]]
+			activePalette[PAL_CYAN]:activePalette[PAL_CYAN]=[megapal[cyan][0],megapal[cyan][1],megapal[cyan][2]]:[megapal[cyan][0],megapal[cyan][1],megapal[cyan][2]],
+			activePalette[PAL_BLUE]:activePalette[PAL_BLUE]=[megapal[blue][0],megapal[blue][1],megapal[blue][2]]:[megapal[blue][0],megapal[blue][1],megapal[blue][2]]
 		);
 	}
 }
@@ -145,16 +145,16 @@ script "satanium_CreatePlayerTranslationGlow" (int id, int cyan, int blue, int b
 
     for(int i = 0; i < 256; i++) {
         if(i == activePalette[PAL_CYAN]) {
-            translationPalette[i][0] = IsRGB(cyan) ? UnpackByte1(cyan) : palette_data[cyan][0];
-            translationPalette[i][1] = IsRGB(cyan) ? UnpackByte2(cyan) : palette_data[cyan][1];
-            translationPalette[i][2] = IsRGB(cyan) ? UnpackByte3(cyan) : palette_data[cyan][2];
+            translationPalette[i][0] = IsRGB(cyan) ? UnpackByte1(cyan) : megapal[cyan][0];
+            translationPalette[i][1] = IsRGB(cyan) ? UnpackByte2(cyan) : megapal[cyan][1];
+            translationPalette[i][2] = IsRGB(cyan) ? UnpackByte3(cyan) : megapal[cyan][2];
             continue;
         }
 
         if(i == activePalette[PAL_BLUE]) {
-            translationPalette[i][0] = IsRGB(blue) ? UnpackByte1(blue) : palette_data[blue][0];
-            translationPalette[i][1] = IsRGB(blue) ? UnpackByte2(blue) : palette_data[blue][1];
-            translationPalette[i][2] = IsRGB(blue) ? UnpackByte3(blue) : palette_data[blue][2];
+            translationPalette[i][0] = IsRGB(blue) ? UnpackByte1(blue) : megapal[blue][0];
+            translationPalette[i][1] = IsRGB(blue) ? UnpackByte2(blue) : megapal[blue][1];
+            translationPalette[i][2] = IsRGB(blue) ? UnpackByte3(blue) : megapal[blue][2];
             continue;
         }
 
@@ -164,9 +164,9 @@ script "satanium_CreatePlayerTranslationGlow" (int id, int cyan, int blue, int b
         int d = r*r + g*g + b*b;
 
         if(d <= blackThreshold) {
-            translationPalette[i][0] = IsRGB(black) ? UnpackByte1(black) : palette_data[black][0];
-            translationPalette[i][1] = IsRGB(black) ? UnpackByte2(black) : palette_data[black][1];
-            translationPalette[i][2] = IsRGB(black) ? UnpackByte3(black) : palette_data[black][2];
+            translationPalette[i][0] = IsRGB(black) ? UnpackByte1(black) : megapal[black][0];
+            translationPalette[i][1] = IsRGB(black) ? UnpackByte2(black) : megapal[black][1];
+            translationPalette[i][2] = IsRGB(black) ? UnpackByte3(black) : megapal[black][2];
         } else {
             translationPalette[i][0] = r;
             translationPalette[i][1] = g;
@@ -441,9 +441,9 @@ function void createFullTranslation(int id) {
 script "satanium_actortranslationcorrection" OPEN CLIENTSIDE
 {
     // for(int i = 0; i < 256; i++) {
-    //     translationPalette[i][0] = palette_data[i][0];
-    //     translationPalette[i][1] = palette_data[i][1];
-    //     translationPalette[i][2] = palette_data[i][2];
+    //     translationPalette[i][0] = megapal[i][0];
+    //     translationPalette[i][1] = megapal[i][1];
+    //     translationPalette[i][2] = megapal[i][2];
     // }
     // createFullTranslation(CLR_SATANIUM_CORRECT);
 
@@ -608,12 +608,12 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
             int topg = ranges[i][10]-1;
             int topb = ranges[i][11]-1;
         } else {
-            botr = palette_data[ranges[i][6]-1][0];
-            botg = palette_data[ranges[i][6]-1][1];
-            botb = palette_data[ranges[i][6]-1][2];
-            topr = palette_data[ranges[i][9]-1][0];
-            topg = palette_data[ranges[i][9]-1][1];
-            topb = palette_data[ranges[i][9]-1][2];
+            botr = megapal[ranges[i][6]-1][0];
+            botg = megapal[ranges[i][6]-1][1];
+            botb = megapal[ranges[i][6]-1][2];
+            topr = megapal[ranges[i][9]-1][0];
+            topg = megapal[ranges[i][9]-1][1];
+            topb = megapal[ranges[i][9]-1][2];
         }
 
         int c = top-bot+1;
@@ -634,9 +634,9 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
     for(p = 0; p < 256; p++) {
         if(ranges[p][1] == -1)
             continue;
-        translationPalette[p][0] = palette_data[p][0];
-        translationPalette[p][1] = palette_data[p][1];
-        translationPalette[p][2] = palette_data[p][2];
+        translationPalette[p][0] = megapal[p][0];
+        translationPalette[p][1] = megapal[p][1];
+        translationPalette[p][2] = megapal[p][2];
     }
 
     int finalVal = newTranslationId();

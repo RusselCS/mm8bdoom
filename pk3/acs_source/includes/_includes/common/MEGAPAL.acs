@@ -2,7 +2,7 @@
 
 #DEFINE PALETTE_SIZE 256
 #DEFINE PALETTE_VAL 3 //r,g,b >_>
-int palette_data[PALETTE_SIZE][PALETTE_VAL] = 
+int megapal[PALETTE_SIZE][PALETTE_VAL] = 
 {
 {0, 0, 0}, 
 {31, 23, 11}, 
@@ -263,7 +263,7 @@ int palette_data[PALETTE_SIZE][PALETTE_VAL] =
 };
 
 function int RGBFromPalette(int pal) {
-	return rgbTriplet(palette_data[pal][0], palette_data[pal][1], palette_data[pal][2]);
+	return rgbTriplet(megapal[pal][0], megapal[pal][1], megapal[pal][2]);
 }
 
 function int PaletteMap(int rgb) {
@@ -280,9 +280,9 @@ function int PaletteMap(int rgb) {
 	int dist;
 
 	for(int i = bestcolor; i < PALETTE_SIZE; i++) {
-		dist = (red - palette_data[i][0]) * (red - palette_data[i][0]) +
-			(green - palette_data[i][1]) * (green - palette_data[i][1]) +
-			(blue - palette_data[i][2]) * (blue - palette_data[i][2]);
+		dist = (red - megapal[i][0]) * (red - megapal[i][0]) +
+			(green - megapal[i][1]) * (green - megapal[i][1]) +
+			(blue - megapal[i][2]) * (blue - megapal[i][2]);
 
 		if(dist <= bestdist) {
 			bestcolor = i;
