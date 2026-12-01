@@ -4,6 +4,8 @@ LIST OF REALLY DUMB HACKS:
 - BRIGHT is briefly toggled on monsters who take damage from players who have "MM8BDMPlayer."
 - Monsters have a status script that gives some "what's going on right now" stats to monsters, such as "IsGrounded" and "IsAirborne".
 - Monsters are given "MM8BDMPlayer" to lockpick some specific weapons effects (such as ODOS Bit Cannon).
+- core weapon sprites that commonly get translations have been made into doom graphics to ensure their colors are always 192, 168, etc. "TEXTURES.hacks" is the same pile of text dumped there a hundred times to ensure weapon sprites look correct.
+- ST_COLOR.acs has string table abuse by using known strings as array indices by using them in a circular reference setup. It works as a lookup table, and is way faster than using cvars.
 
 This mod comes with a partial DECORATE parser! It does all the following:
 - Makes loading into the first map take a really long time!
@@ -29,6 +31,10 @@ TO DO:
 - Cyberdemons can damage one another
 - Serious framerate loss from wait for revive + resolve state
 - optimize blood splatters by dividing areas by 64 and marking if they were checked that tick before doing any other math
+- Melt Creeper has some sprites that haven't been colorhacked
+- UkiWeps mario effects look weird for some reason. Probably a transfertranslation issue.
+
+--------------------------------------------------------------------------------
 
 Fodder Enemies:
 - ZombieMan:
