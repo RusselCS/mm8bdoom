@@ -11,11 +11,28 @@ script "satanium_save_definehook" OPEN
 
 script "satanium_keyautosave" (int key)
 {
-    ACS_NamedExecuteWithResult("satanium_quicksave", StrParam(s:"Picked up ", s:key, s:"."));
+    ACS_NamedExecuteWithResult("satanium_quicksave", StrParam(s:"Picked up ", l:key, s:"."));
 }
 
-script "satanium_quicksave" (int msg)
+str bigItems[2] = {
+    "Bonus Health",
+    "Heart Part"
+};
+script "satanium_bigitemsave" (int item)
 {
+    ACS_NamedExecuteWithResult("satanium_quicksave", StrParam(s:"Picked up ", s:bigItems[item], s:"."), true);
+}
+
+#define TWO_MINUTES 2*60*35
+int lastSave = -TWO_MINUTES;
+
+script "satanium_quicksave" (int msg, int timeCheck)
+{
+    if(timeCheck)
+        if(Timer() - lastSave < 2*35*60)
+            terminate;
+
+    lastSave = Timer();
     Autosave();
     Log(s:"Autosave: ", s:msg);
     CallACS("satanium_spawncheckpoint", msg);

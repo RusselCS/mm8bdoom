@@ -70,6 +70,7 @@ TNT1 A 0 A_JumpIf(ACS_NamedExecuteWithResult("satanium_handleshield_pickup_healf
 fail
 Succeed:
 TNT1 A 0 A_PlaySoundEx("item/armorup", "voice")
+TNT1 A 0 ACS_NamedExecuteWithResult("satanium_bigitemsave", 0)
 stop
 }
 }
@@ -96,6 +97,7 @@ fail
 Succeed:
 TNT1 A 0 A_PlaySoundEx("item/bigitem", "voice")
 TNT1 A 0 A_GiveInventory("MTankHealAndAmmo",1)
+TNT1 A 0 ACS_NamedExecuteWithResult("satanium_bigitemsave", 1)
 stop
 }
 }

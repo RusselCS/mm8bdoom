@@ -3,8 +3,8 @@
 PU_SMALLERARMOR = "Picked up a small shield capsule.";
 PU_BIGARMOR = "Picked up a large shield capsule.";
 
-PU_BIGGERHEALTH = "Picked up bonus health! (+120 HP)";
-PU_BIGGESTHEALTH = "Picked up bonus health! (FULL RESTORE)";
+PU_BIGGERHEALTH = "Picked up Power Capsule! (+120 HP)";
+PU_BIGGESTHEALTH = "Picked up Heart Part! (FULL RESTORE)";
 
 KEY_BLUECODE = "Scanned \c[KeyBlue]blue\c--level key codes.";
 KEY_REDCODE = "Scanned \c[KeyRed]red\c--level key codes.";
@@ -12,6 +12,13 @@ KEY_YELLOWCODE = "Scanned \c[KeyYellow]yellow\c--level key codes.";
 KEY_BLUEJEWEL = "Found a \c[KeyBlue]blue\c- enchanted key jewel.";
 KEY_REDJEWEL = "Found a \c[KeyRed]red\c- enchanted key jewel.";
 KEY_YELLOWJEWEL = "Found a \c[KeyYellow]yellow\c- enchanted key jewel.";
+
+TAG_BLUECODE = "\c[KeyBlue]Blue Code\c-";
+TAG_REDCODE = "\c[KeyRed]Red Code\c-";
+TAG_YELLOWCODE = "\c[KeyYellow]Yellow Code\c-";
+TAG_BLUEJEWEL = "\c[KeyBlue]Blue Jewel\c-";
+TAG_REDJEWEL = "\c[KeyRed]Red Jewel\c-";
+TAG_YELLOWJEWEL = "\c[KeyYellow]Yellow Jewel\c-";
 
 PD_BLUEO = "This needs a \c[KeyBlue]blue\c- key.";
 PD_REDO = "This needs a \c[KeyRed]red\c- key.";

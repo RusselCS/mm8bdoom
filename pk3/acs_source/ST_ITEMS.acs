@@ -206,17 +206,18 @@ function int dist3d(int a, int b)
 }
 
 #define KEYS_LIMIT 6
-#define KEYS_GAMES 2
-// 0 - doom
-// 1 - chex
+#define KEYS_GAMES 3
+// 0 - tag
+// 1 - doom
+// 2 - chex
 //
 str keys[KEYS_LIMIT][KEYS_GAMES] = {
-    {"RedCard", "ChexRedCard"},
-    {"BlueCard", "ChexBlueCard"},
-    {"YellowCard", "ChexYellowCard"},
-    {"RedSkull", "RedFlemKey"},
-    {"BlueSkull", "BlueFlemKey"},
-    {"YellowSkull", "YellowFlemKey"},
+    {"TAG_REDCODE", "RedCard", "ChexRedCard"},
+    {"TAG_BLUECODE", "BlueCard", "ChexBlueCard"},
+    {"TAG_YELLOWCODE", "YellowCard", "ChexYellowCard"},
+    {"TAG_REDJEWEL", "RedSkull", "RedFlemKey"},
+    {"TAG_BLUEJEWEL", "BlueSkull", "BlueFlemKey"},
+    {"TAG_YELLOWJEWEL", "YellowSkull", "YellowFlemKey"},
 };
 
 script "satanium_checkkey" (int keyid) { SetResultValue(checkKey(keyId)); }
@@ -234,7 +235,7 @@ function int checkKey(int keyId)
     return false;
 }
 
-script "satanium_givekey" (int keyid, int gameId) { SetResultValue(giveKey(keyId, gameId)); }
+script "satanium_givekey" (int keyid, int gameId) { SetResultValue(giveKey(keyId, gameId+1)); }
 function int giveKey(int keyId, int gameId)
 {
     if(keyId >= KEYS_LIMIT) return false;
@@ -242,6 +243,6 @@ function int giveKey(int keyId, int gameId)
     if(StrLen(keys[keyid][gameId])==0) return false;
 
     GiveInventory(keys[keyid][gameId], 1);
-    ACS_NamedExecuteWithResult("satanium_callhook", "satanium_getkey", keys[keyid][gameId]);
+    ACS_NamedExecuteWithResult("satanium_callhook", "satanium_getkey", keys[keyid][0]);
     return true;
 }
