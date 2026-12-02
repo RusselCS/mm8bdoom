@@ -394,13 +394,17 @@ function bool isComment(int st)
 
 script "bigdata_client" OPEN CLIENTSIDE BUSY
 {
+    if(IsNetworkGame()) terminate;
     CallACS("bigdata");
 }
 
 script "bigdata" OPEN BUSY
 {
-    if(isInit()) terminate;
     if(GameType() == GAME_TITLE_MAP) terminate;
+    if(isInit()) {
+        CallACS("satanium_processpains");
+        terminate;
+    }
 
     int len = 0;
     int fileCount = 0;
@@ -704,6 +708,8 @@ script "bigdata" OPEN BUSY
         }
         actorIdx[i] = 0;
     }
+
+    CallACS("satanium_processpains");
 }
 
 script "satanium_dumpactors" (void) NET BUSY
@@ -931,6 +937,118 @@ script "satanium_runcommand_client" (int packet) CLIENTSIDE
     int cmd = p_parseInt(StrLeft(packet, 3));
     int parm = StrRight(packet, StrLen(packet)-3);
     CallACS("satanium_runcommand", cmd, parm, true);
+}
+
+str painList[65536][2];
+int painCount;
+
+script "satanium_resolvepain" (int pain)
+{
+    pain = findPain(pain);
+    if(pain == -1) {
+        SetResultValue(pain);
+        terminate;
+    }
+    SetResultValue(painList[pain][1]);
+}
+
+script "satanium_processpains" (void) BUSY
+{
+    str actor = "ClassBase";
+    int idx = findActor(actor);
+
+    for(; true; actor = getActorField(idx, FIELD_PARENT)) {
+        if(StrICmp(actor, "PlayerPawn") == 0) break;
+        idx = findActor(actor);
+        if(idx == -1) break;
+        int st = getActorField(idx, FIELD_STATES);
+        if(st == -1)
+            continue;
+
+        str st_act = getStateProp(st, STATE_ACTOR);
+        str oldLbl = -1;
+
+        for(; st_act == getStateProp(st, STATE_ACTOR); st++) {
+            str lbl = getStateProp(st, STATE_LABEL);
+            if(oldLbl == lbl) continue;
+            oldLbl = lbl;
+
+            str type = StrLeft(lbl, 5);
+            if(StrICmp(type, "Death") != 0 && StrICmp(type, "Pain.") != 0) continue;
+            if(findPain(lbl) != -1) continue;
+            insertPain(lbl, st);
+        }
+    }
+
+    // for(int i = 0; i < painCount; i++) {
+    //     Log(s:painList[i][0], s:": ", i:painList[i][1]);
+    // }
+}
+
+function int findPain(str act) {
+    int low = 0;
+    int high = painCount-1;
+    int res;
+
+    while(low <= high) {
+        int mid = low + (high - low) / 2;
+        res = StrICmp(painList[mid][0], act);
+        if(res == 0)
+            return mid;
+
+        if (res < 0)
+            low = mid+1;
+        else
+            high = mid-1;
+    }
+
+    return -1;
+}
+
+function void insertPain(str label, int st)
+{
+    int swapIdx = findPainPivot(label, painCount);
+    for(int i = painCount; i > swapIdx; i--) {
+        painList[i][0] = painList[i-1][0];
+        painList[i][1] = painList[i-1][1];
+    }
+    painList[swapIdx][0] = label;
+    painList[swapIdx][1] = st;
+    painCount++;
+}
+
+// Perform a binary search to find the best slot to put this in.
+function int findPainPivot(str key, int count)
+{
+    if(count == 0)
+        return 0;
+
+    int low = 0;
+    int high = count-1;
+    int res;
+    // Log(s:"Size: ", i:count);
+
+    res = StrICmp(painList[high][0], key);
+    if(res < 0) {
+        return count;
+    }
+
+    res = StrICmp(painList[low][0], key);
+    if(res >= 0) {
+        return 0;
+    }
+
+    while(high-low > 1) {
+        int mid = low + (high - low) / 2;
+        res = StrICmp(painList[mid][0], key);
+
+        if (res < 0)
+            low = mid;
+        else
+            high = mid;
+    }
+
+    return high;
 }
 
 
