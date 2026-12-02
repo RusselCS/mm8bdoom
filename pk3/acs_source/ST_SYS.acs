@@ -103,3 +103,20 @@ script "satanium_transferpointers" (int src, int dest, int srcptr, int destptr)
 }
 
 script "satanium_transferpointers_get" (int slot) { SetResultValue(transferPointerStats[slot]); }
+
+int connectTimes[64];
+script "satanium_safety_connect" (int e, int a, int b) EVENT
+{
+    if(e != GAMEEVENT_PLAYERCONNECT) terminate;
+    connectTimes[a] = Timer();
+}
+
+script "satanium_safety_enter" ENTER
+{
+    if(GameType() != GAME_NET_COOPERATIVE) terminate;
+    int pln = PlayerNumber();
+    if(PlayerIsBot(pln)) terminate;
+    if(Timer()-connectTimes[pln] < 5) {
+        KickFromGame(pln, "Player joined during their loading period.");
+    }
+}
