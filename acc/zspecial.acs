@@ -277,7 +277,6 @@ special
 	280:Ceiling_MoveToValueAndCrush(4, 5),
 	281:Line_SetAutomapFlags(3),
 	282:Line_SetAutomapStyle(2),
-	283:Polyobj_StopSound(1),
 	
 	// new to Eternity
 //	300:Portal_Define(5),
@@ -452,7 +451,7 @@ special
 	-166:LumpGetInfo(2),
 	-167:LumpClose(1),
 	-168:AddBot(0, 2),
-	-169:RemoveBot(0, 1),
+	-169:RemoveBot(0, 2),
 	-170:OpenMenu(1),
 	-171:CloseMenu(0),
 	-172:BanFromGame(2, 3),
@@ -508,3 +507,4 @@ special
 	-19621:SetTeamScore(2),
 	
 	-100000:__EndOfList__(10);
+	
