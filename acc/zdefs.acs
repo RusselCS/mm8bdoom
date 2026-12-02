@@ -166,7 +166,6 @@
 #define BT_MOVEUP				262144
 #define BT_MOVEDOWN				524288
 #define BT_SHOWSCORES			1048576
-#define BT_RUN					33554432
 
 // Do whatever you want with these.
 #define BT_USER1				2097152
@@ -305,9 +304,6 @@
 #define APROP_MaxStepHeight 44
 #define APROP_MaxDropOffHeight 45
 #define APROP_DamageType	46
-#define APROP_SoundClass	47
-#define APROP_FriendlySeeBlocks 48
-#define APROP_WaterDepth 49
 
 // New to Eternity
 #define APROP_Counter0      100
@@ -361,7 +357,6 @@
 #define PLAYERINFO_PLAYERCLASS	7
 #define PLAYERINFO_FOV			8
 #define PLAYERINFO_DESIREDFOV	9
-#define PLAYERINFO_FVIEWBOB		10
 
 
 // Flags for ReplaceTextures ------------------------------------------------
@@ -757,8 +752,6 @@
 
 #define SDF_ABSANGLE			1
 #define SDF_PERMANENT			2
-#define SDF_FIXED_ZOFF			4
-#define SDF_FIXED_DISTANCE		8
 
 // Actor pointer selectors
 
@@ -782,6 +775,7 @@
 
 #DEFINE AAPTR_FRIENDPLAYER 0x4000
 #DEFINE AAPTR_GET_LINETARGET 0x8000
+#DEFINE AAPTR_PLAYER_GETFLOATYICON 0x4000000
 #DEFINE AAPTR_PLAYER_GETCAMERA 0x8000000
 
 // [AK] Actor pointers used exclusively for GAMEEVENT_ACTOR_DAMAGED
@@ -946,6 +940,7 @@
 #define GAMEEVENT_JOINQUEUECHANGED	17
 #define GAMEEVENT_DOMINATION_PRECONTROL	18
 #define GAMEEVENT_DOMINATION_CONTEST	19
+#define GAMEEVENT_PLAYERJOINS		20
 
 // Events when you have input grabbed
 
@@ -1047,7 +1042,6 @@
 #define BLOCKF_SIGHT 256
 #define BLOCKF_HITSCAN 512
 #define BLOCKF_SOUND 1024
-#define BLOCKF_LANDMONSTERS 2048
 
 #define FOGP_DENSITY 0
 #define FOGP_OUTSIDEDENSITY 1
@@ -1142,11 +1136,6 @@
 #define QF_MAX			1 << 3
 #define QF_FULLINTENSITY	1 << 4
 #define QF_WAVE			1 << 5
-#define QF_3D			1 << 6
-#define QF_GROUNDONLY		1 << 7
-#define QF_AFFECTACTORS 	1 << 8
-#define QF_SHAKEONLY		1 << 9
-#define QF_DAMAGEFALLOFF	1 << 10
 
 #define WARPF_ABSOLUTEOFFSET 0x1
 #define WARPF_ABSOLUTEANGLE 0x2
@@ -1283,6 +1272,15 @@
 #define SPROP_TYPE_BOOL 2
 #define SPROP_TYPE_FLOAT 3
 #define SPROP_TYPE_STRING 4
+
+// [TRSR] GetWadInfo
+#define WAD_INFO_NAME 0
+#define WAD_INFO_FIRSTLUMP 1
+#define WAD_INFO_LASTLUMP 2
+#define WAD_INFO_PARENTWAD 3
+#define WAD_INFO_LOADEDAUTOMATICALLY 4
+#define WAD_INFO_OPTIONAL 5
+#define WAD_INFO_HASAUTHENTICATEDLUMPS 6
 
 // [TRSR] CheckAutomap
 #define AUTOMAP_OFF 0
