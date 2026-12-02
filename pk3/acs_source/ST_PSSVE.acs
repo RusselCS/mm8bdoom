@@ -550,7 +550,7 @@ script "satanium_handlemonster_pain" (int e, int dmg, int type)
     if(CheckFlag(0,"ISMONSTER"))
         terminate;
 
-    int st = CallACS("satanium_resolvestate", "ClassBase", StrParam(s:"Pain.", s:type));
+    int st = CallACS("satanium_resolvepain", StrParam(s:"Pain.", s:type));
     // Log(i:st);
     if(st == -1)
         terminate;
