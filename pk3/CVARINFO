@@ -1,7 +1,7 @@
 // Server Cvars
 server noarchive float sv_satanium_damagemult = 3.0;
 server noarchive bool sv_satanium_disablevilechecks = false;
-server noarchive bool sv_satanium_hideblood = false;
+server noarchive bool sv_satanium_hideblood = true;
 
 // Clientside CVars
 user noarchive bool satanium_disableactorcolors = false;
