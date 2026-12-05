@@ -1,4 +1,4 @@
-#library "ST_PRSMP"
+#library "STP_MINF"
 
 #include "zcommon.acs"
 

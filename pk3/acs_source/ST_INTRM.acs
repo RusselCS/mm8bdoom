@@ -1,0 +1,93 @@
+#library "ST_INTRM"
+
+#include "zcommon.acs"
+
+#include "8BDMMATH.acs"
+
+#include "ST_COMM.acs"
+#include "ST_CONST.acs"
+
+script 666 (int secret)
+{
+    CallACS("satanium_curtain_end");
+}
+
+#define curtain_frames 12
+script "satanium_curtain_end" (int exit, int entrance)
+{
+    str frames[curtain_frames] = {
+        "ST_CRT11", "ST_CRT10", "ST_CRT09", "ST_CRT08",
+        "ST_CRT07", "ST_CRT06", "ST_CRT05", "ST_CRT04",
+        "ST_CRT03", "ST_CRT02", "ST_CRT01", "ST_CRT00"
+    };
+    for(int i = 0; i < curtain_frames; i++) {
+        SetHudSize(320, 240, 0);
+        SetFont(frames[i]);
+        HudMessageBold(s:"A"; HUDMSG_NOWRAP|HUDMSG_LAYER_OVERHUD, 0, CR_UNTRANSLATED, -168.1, 0.1, 1873);
+        delay(1);
+    }
+    SetHudSize(320, 240, 0);
+    SetFont(frames[curtain_frames-1]);
+    HudMessageBold(s:"A"; HUDMSG_NOWRAP|HUDMSG_LAYER_OVERHUD, 0, CR_UNTRANSLATED, -168.1, 0.1, 100.0);
+
+    if(exit != 0) {
+        str level = CallACS("satanium_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXTSECRET);
+    }
+
+    if(level < 1) {
+        level = CallACS("satanium_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXT);
+    }
+
+    Log(s:level);
+
+    ChangeLevel(level, entrance, CHANGELEVEL_NOINTERMISSION|CHANGELEVEL_RESETHEALTH|CHANGELEVEL_RESETINVENTORY, GameSkill());
+}
+
+script "satanium_fuckoff_enter" ENTER
+{
+    GiveInventory("BusterAmmo", 3);
+    GiveInventory("ModeWeps", 1);
+    GiveInventory("BaseFlagPack", 1);
+    GiveInventory("Satanium_FlagPack", 1);
+}
+
+world str GLB_DECORATE: actors[];
+
+int curtainClosed = false;
+script "satanium_curtain_loopender" (void) { curtainClosed = false; }
+
+script "satanium_curtain_open" (void)
+{
+    str frames[curtain_frames] = {
+        "ST_CRT00", "ST_CRT01", "ST_CRT02", "ST_CRT03",
+        "ST_CRT04", "ST_CRT05", "ST_CRT06", "ST_CRT07",
+        "ST_CRT08", "ST_CRT09", "ST_CRT10", "ST_CRT11",
+    };
+    int start = -16;
+    for(int i = start; i < curtain_frames; i++) {
+        if(curtainClosed) i = start;
+
+        SetHudSize(320, 240, 0);
+        SetFont(frames[max(i, 0)]);
+        HudMessageBold(s:"A"; HUDMSG_NOWRAP|HUDMSG_LAYER_OVERHUD, 0, CR_UNTRANSLATED, -168.1, 0.1, 1873);
+        delay(1);
+    }
+
+    for(i = 0; i<8; i++)
+    {
+        if(i%2==0)
+        {
+            SetHudSize(640, 480, 0);
+            SetFont("GAMA2RDY");
+            HudMessageBOLD(s:"A"; HUDMSG_PLAIN, 1004, CR_UNTRANSLATED, 320.0, 240.0, 0.0);
+        }
+        else
+        {
+            HudMessageBOLD(s:""; HUDMSG_PLAIN, 1004, CR_UNTRANSLATED, 0.0, 0.0, 0.0);
+        }
+        Delay(4);
+    }
+}
+
+script "st_test_unloading" UNLOADING { Log(n:PRINTNAME_LEVEL, s:" unloading"); }
+script "st_test_init" (int e, int a, int b) EVENT { if(e == GAMEEVENT_LEVEL_INIT) Log(n:PRINTNAME_LEVEL, s:" init"); }

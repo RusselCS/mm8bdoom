@@ -1,0 +1,28 @@
+#library "ST_MAIN"
+
+//
+// The root of all evil.
+// Either register all scripts to a hook here, or invoke them directly in the order expected.
+// To ensure the exact script stack order is known, NO OTHER PARTS OF THIS MOD SHOULD HAVE SELF-INVOKING SCRIPTS.
+//
+
+#include "zcommon.acs"
+
+script "st_main_open" OPEN
+{
+    CallACS("satanium_curtain_open");
+}
+
+script "st_main_event_dispatcher" (int e, int a, int b) EVENT
+{
+    if(e == GAMEEVENT_LEVEL_INIT) CallACS("st_events_init");
+    if(e == GAMEEVENT_ACTOR_SPAWNED) terminate;
+    if(e == GAMEEVENT_ACTOR_SPAWNED) terminate;
+}
+
+script "st_events_init" (void)
+{
+    CallACS("st_data_decorate");
+}
+
+script "st_events_spawned" (void) {}

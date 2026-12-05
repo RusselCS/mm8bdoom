@@ -2,6 +2,8 @@
 // DTADDR // Force define all "glow" palettes to use a full-palette remap.
 
 // SATANIUM SYSTEMS
+ST_MAIN
+
 ST_SYS
 ST_THRUP
 ST_PSSVE
@@ -9,6 +11,8 @@ ST_COLOR
 ST_EFFECT
 ST_ITEMS
 ST_SAVE
+ST_INTRM
 
-ST_PARSE
-ST_PRSMP
+// code parsers
+STP_DEC
+STP_MINF
