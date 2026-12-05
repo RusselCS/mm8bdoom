@@ -520,6 +520,9 @@ script "satanium_handlemonster_damage" (int e, int dmg, int type)
 
     dmg = DamageHook_GetEventResult();
 
+    if(dmg >= 1000000)
+        terminate;
+
     // int overDmg = dmg / 6;
     // if(overDmg <= 0)
     //     terminate;
@@ -571,7 +574,7 @@ script "satanium_handlemonster_explosiondamage" (int e, int dmg, int type)
         terminate;
     if(!DamageHook_IsPointerEqual(AAPTR_DAMAGE_SOURCE, AAPTR_DAMAGE_TARGET, 0, 0))
         terminate;
-    SetResultValue(0);
+    DamageHook_SetResultValue(0);
 }
 
 // Fixes the "Crash" state weapons not properly proccing on monsters.
