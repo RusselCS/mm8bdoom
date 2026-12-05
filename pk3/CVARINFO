@@ -5,6 +5,7 @@ server noarchive bool sv_satanium_hideblood = true;
 
 // Clientside CVars
 user noarchive bool satanium_disableactorcolors = false;
+user noarchive bool satanium_autosavebeforeroll = false;
 
 // temp storage variables
 server noarchive bool _satanium_mapreset = false;

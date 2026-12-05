@@ -403,6 +403,7 @@ script "bigdata" OPEN BUSY
     if(GameType() == GAME_TITLE_MAP) terminate;
     if(isInit()) {
         CallACS("satanium_processpains");
+        CallACS("satanium_curtain_loopender");
         terminate;
     }
 
@@ -710,6 +711,7 @@ script "bigdata" OPEN BUSY
     }
 
     CallACS("satanium_processpains");
+    CallACS("satanium_curtain_loopender");
 }
 
 script "satanium_dumpactors" (void) NET BUSY

@@ -8,6 +8,13 @@
 
 #define FIELD_MAX 6
 
+#define FIELD_MAPCODE 0
+#define FIELD_MAPNAME 1
+#define FIELD_MAPNEXT 2
+#define FIELD_MAPNEXTSECRET 3
+
+#define FIELD_MAPMAX 4
+
 function bool canISeeItXYZH(int tid, int x, int y, int z, int h)
 {
     int u = UniqueTID();

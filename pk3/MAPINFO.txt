@@ -2,4 +2,5 @@ gameinfo
 {
 	ForceDamageEventScripts = true
 	ForceSpawnEventScripts = true
+	translator = "XL_ST.txt"
 }

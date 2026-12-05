@@ -1,0 +1,4 @@
+alias "ST_WEPTEST" "give plasmatridentwep; give RighteousSpiralWep; give MarioOdysseyUpgrade; give MaestroUpgrade; give cyberdistorterwep"
+alias "ST_DUMPMAPS" "logfile mapdump; pukename satanium_dumpmaps"
+
+alias "reset" "pukename satanium_reroll"

@@ -39,7 +39,7 @@ script "satanium_handlemonster_deathcheck" (int e, int dmg, int type)
     str act = StrParam(n:0);
     if(dmg > GetActorProperty(0, AProp_Health)) {
         DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE);
-        Log(s:act, s:" killed by ", n:0, s:"'s ", s:type);
+        // Log(s:act, s:" killed by ", n:0, s:"'s ", s:type);
     }
 }
 

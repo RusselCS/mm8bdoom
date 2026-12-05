@@ -3,4 +3,19 @@ actor ClassBaseSlot66 : ClassBaseSlot65
     // player.face "0OC"
     // +USESPAWNEVENTSCRIPT
     -NOGRAVITY // Breaks compatibility with using `core_nogravityplayer`, but fixes voodoo dolls.
+
+    player.startitem "MegaBuster"
+}
+
+
+
+actor Satanium_FlagPack : CustomInventory
+{
+    States
+    {
+    Pickup:
+        TNT1 A 0
+        TNT1 A 0 // ACS_NamedExecuteWithResult("core_notargetplayer", 0, true)
+        stop
+    }
 }
