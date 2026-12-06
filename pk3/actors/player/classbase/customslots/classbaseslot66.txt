@@ -3,6 +3,7 @@ actor ClassBaseSlot66 : ClassBaseSlot65
     // player.face "0OC"
     // +USESPAWNEVENTSCRIPT
     -NOGRAVITY // Breaks compatibility with using `core_nogravityplayer`, but fixes voodoo dolls.
+    +INVISIBLE // makes monsters forget about the player, toggled off in ST_PLAYR.acs
 
     player.startitem "MegaBuster"
 }

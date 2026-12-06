@@ -392,17 +392,9 @@ function bool isComment(int st)
     return false;
 }
 
-script "bigdata_client" (void) CLIENTSIDE // OPEN CLIENTSIDE
-{
-    if(IsNetworkGame()) terminate;
-    CallACS("st_data_decorate");
-}
-
 script "st_data_decorate" (void) BUSY
 {
-    Log(s:"Running data transition thing...");
     if(GameType() == GAME_TITLE_MAP) terminate;
-    Log(s:"Past that first check...");
     if(isInit()) {
         CallACS("satanium_processpains");
         terminate;

@@ -296,3 +296,5 @@ actor Satanium_TeleportFog : TeleportFog replaces TeleportFog
         stop
     }
 }
+
+actor TimeFreezeTime : PowerTimeFreezer { powerup.duration -60 }

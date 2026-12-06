@@ -1,0 +1,44 @@
+#library "ST_PLAYR"
+
+#include "zcommon.acs"
+
+script "st_player_startup" (void)
+{
+    GiveInventory("BusterAmmo", 3);
+    GiveInventory("ModeWeps", 1);
+    GiveInventory("BaseFlagPack", 1);
+    GiveInventory("Satanium_FlagPack", 1);
+
+    // Clear previous map's freezes (if needed)
+    CallACS("core_freezeplayer", 0, false);
+
+    // Set the current map's buffs (if needed)
+    CallACS("core_invulnerableplayer", 0, true);
+    CallACS("core_notargetplayer", 0, true);
+    CallACS("core_changeactorflag", "INVISIBLE", true);
+
+    delay(1); // for some reason getplayerinput will reset the values on map start, but still pretend like the last map's inputs matter on tick 0.
+
+    int pln = PlayerNumber();
+    int buttons = 0;
+    while(true) {
+        if(!PlayerInGame(pln)) break;
+        if(PlayerHealth() <= 0) break;
+        if(buttons != GetPlayerInput(pln, INPUT_BUTTONS)) {
+            CallACS("core_notargetplayer", 0, false);
+            CallACS("core_invulnerableplayer", 0, false);
+            CallACS("core_changeactorflag", "INVISIBLE", false);
+            break;
+        }
+        buttons = GetPlayerInput(pln, INPUT_BUTTONS);
+        delay(1);
+    }
+}
+
+script "st_player_levelend" (void)
+{
+    CallACS("core_freezeplayer", 0, true);
+    CallACS("core_invulnerableplayer", 0, true);
+    CallACS("core_notargetplayer", 0, true);
+    CallACS("core_changeactorflag", "INVISIBLE", true);
+}

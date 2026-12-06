@@ -8,21 +8,47 @@
 
 #include "zcommon.acs"
 
-script "st_main_open" OPEN
-{
-    CallACS("satanium_curtain_open");
-}
+#include "ST_CONST.acs"
 
 script "st_main_event_dispatcher" (int e, int a, int b) EVENT
 {
-    if(e == GAMEEVENT_LEVEL_INIT) CallACS("st_events_init");
-    if(e == GAMEEVENT_ACTOR_SPAWNED) terminate;
+    if(e == GAMEEVENT_LEVEL_INIT) CallACS("st_main_events_init");
     if(e == GAMEEVENT_ACTOR_SPAWNED) terminate;
 }
 
-script "st_events_init" (void)
+// Init -- Occurs on start of every map.
+script "st_main_events_init" (void) {  }
+
+// OPEN -- Occurs every map start and reset.
+world str GLB_DECORATE: actors[];
+
+script "st_main_open" OPEN
 {
-    CallACS("st_data_decorate");
+    if(actors[0] == 0) {
+        CallACS("satanium_curtain_open", 70);
+        delay(1);
+        CallACS("st_data_decorate");
+        CallACS("st_data_mapinfo");
+    } else {
+        CallACS("satanium_curtain_open", 20);
+    }
 }
 
-script "st_events_spawned" (void) {}
+script "st_main_open_c" OPEN CLIENTSIDE
+{
+    if(!IsNetworkGame()) terminate;
+    CallACS("st_data_decorate");
+    CallACS("st_data_mapinfo");
+}
+
+// Spawned -- Occurs intermittently, but most heavily on map start.
+script "st_main_spawned" (void) {}
+
+// Occurs on player spawn
+script "st_main_enter" ENTER { CallACS("st_main_player", 0); }
+script "st_main_respawn" RESPAWN { CallACS("st_main_player", 1); }
+script "st_main_return" RESPAWN { CallACS("st_main_player", 2); }
+script "st_main_player" (int which)
+{
+    CallACS("st_player_startup");
+}

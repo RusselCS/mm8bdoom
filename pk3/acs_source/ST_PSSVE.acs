@@ -197,7 +197,7 @@ script "satanium_checkpoint_startstrong" ENTER
     delay(1);
     if(spawnedFirstCheckpoint) terminate;
     spawnedFirstCheckpoint = true;
-    autosave();
+    // autosave();
     CallACS("satanium_spawncheckpoint");
 }
 

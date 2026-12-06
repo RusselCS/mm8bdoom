@@ -9,11 +9,24 @@
 
 script 666 (int secret)
 {
-    CallACS("satanium_curtain_end");
+    if(IsNetworkGame()) {
+        CallACS("st_level_exit", secret, 0);
+    } else {
+        CallACS("st_player_levelend");
+        CallACS("satanium_curtain_end", secret, 0);
+    }
+}
+
+script "st_level_exit" (int secret, int entrance)
+{
+    if(secret != 0)
+        Exit_Secret(entrance);
+    else
+        Exit_Normal(entrance);
 }
 
 #define curtain_frames 12
-script "satanium_curtain_end" (int exit, int entrance)
+script "satanium_curtain_end" (int secret, int entrance)
 {
     str frames[curtain_frames] = {
         "ST_CRT11", "ST_CRT10", "ST_CRT09", "ST_CRT08",
@@ -30,7 +43,7 @@ script "satanium_curtain_end" (int exit, int entrance)
     SetFont(frames[curtain_frames-1]);
     HudMessageBold(s:"A"; HUDMSG_NOWRAP|HUDMSG_LAYER_OVERHUD, 0, CR_UNTRANSLATED, -168.1, 0.1, 100.0);
 
-    if(exit != 0) {
+    if(secret != 0) {
         str level = CallACS("satanium_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXTSECRET);
     }
 
@@ -38,35 +51,24 @@ script "satanium_curtain_end" (int exit, int entrance)
         level = CallACS("satanium_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXT);
     }
 
-    Log(s:level);
+    if(level < 1) {
+        CallACS("st_level_exit", secret, entrance);
+        terminate;
+    }
 
     ChangeLevel(level, entrance, CHANGELEVEL_NOINTERMISSION|CHANGELEVEL_RESETHEALTH|CHANGELEVEL_RESETINVENTORY, GameSkill());
 }
 
-script "satanium_fuckoff_enter" ENTER
+script "satanium_curtain_open" (int del)
 {
-    GiveInventory("BusterAmmo", 3);
-    GiveInventory("ModeWeps", 1);
-    GiveInventory("BaseFlagPack", 1);
-    GiveInventory("Satanium_FlagPack", 1);
-}
-
-world str GLB_DECORATE: actors[];
-
-int curtainClosed = false;
-script "satanium_curtain_loopender" (void) { curtainClosed = false; }
-
-script "satanium_curtain_open" (void)
-{
+    if(GameType() == GAME_TITLE_MAP) terminate;
     str frames[curtain_frames] = {
         "ST_CRT00", "ST_CRT01", "ST_CRT02", "ST_CRT03",
         "ST_CRT04", "ST_CRT05", "ST_CRT06", "ST_CRT07",
         "ST_CRT08", "ST_CRT09", "ST_CRT10", "ST_CRT11",
     };
-    int start = -16;
+    int start = -del;
     for(int i = start; i < curtain_frames; i++) {
-        if(curtainClosed) i = start;
-
         SetHudSize(320, 240, 0);
         SetFont(frames[max(i, 0)]);
         HudMessageBold(s:"A"; HUDMSG_NOWRAP|HUDMSG_LAYER_OVERHUD, 0, CR_UNTRANSLATED, -168.1, 0.1, 1873);

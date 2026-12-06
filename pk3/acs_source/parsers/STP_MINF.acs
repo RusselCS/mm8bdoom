@@ -395,19 +395,10 @@ function bool isComment(int st)
     return false;
 }
 
-script "bigdata_clientmapinfo" OPEN CLIENTSIDE
+script "st_data_mapinfo" (void)
 {
     if(GameType() == GAME_TITLE_MAP) terminate;
-    if(isInit())
-        terminate;
-    CallACS("satanium_readmapinfo_start");
-}
-
-script "satanium_readmapinfo_start" OPEN
-{
-    if(GameType() == GAME_TITLE_MAP) terminate;
-    if(isInit())
-        terminate;
+    if(isInit()) terminate;
     CallACS("satanium_readmapinfo", "MAPINFO");
     CallACS("satanium_readmapinfo", "ZMAPINFO");
 
