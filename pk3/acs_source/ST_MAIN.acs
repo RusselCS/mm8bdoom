@@ -5,10 +5,11 @@
 // Either register all scripts to a hook here, or invoke them directly in the order expected.
 // To ensure the exact script stack order is known, NO OTHER PARTS OF THIS MOD SHOULD HAVE SELF-INVOKING SCRIPTS.
 //
-
 #include "zcommon.acs"
 
 #include "ST_CONST.acs"
+
+#include "DTADD.acs"
 
 script "st_main_event_dispatcher" (int e, int a, int b) EVENT
 {
@@ -24,21 +25,55 @@ world str GLB_DECORATE: actors[];
 
 script "st_main_open" OPEN
 {
+    CallACS("st_main_apidefs");
+
+    DefineCustomHookFunction("satanium_getkey", "satanium_keyautosave", 0.0);
+
+    // This runs *after* hitsound to preserve the "HOLY FUCK OW" effect of getting hit by a 240 damage rocket while you have 200 armor.
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_playr_shield_dmg", -16384.1); // ST_PLAYR
+
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_damage", 1.0);
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_noradiusdmg", 1.0);
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_forcecrashstates", -65536.0);
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_painstates", -65536.0);
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_fx_monsterblood", -65536.1);
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_logdeath", -65536.5);
+
+    DefineHookFunction(DTADD_HF_PROJ, "st_playr_proj_g1gr", 0.0); // ST_PLAYR
+
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_checkpoint_damage", -1.1);
+    DefineReservedTIDRange(TID_CHECKPOINTS, TID_CHECKPOINTS + TID_CHECKPOINT_COUNT-1);
+
     if(actors[0] == 0) {
-        CallACS("satanium_curtain_open", 70);
+        CallACS("st_intrm_open", 70);
         delay(1);
+        CallACS("st_data_playpal");
         CallACS("st_data_decorate");
         CallACS("st_data_mapinfo");
     } else {
-        CallACS("satanium_curtain_open", 20);
+        CallACS("st_intrm_open", 20);
     }
 }
 
 script "st_main_open_c" OPEN CLIENTSIDE
 {
+    InitializeDataForClients("st_main_apidefs");
+
+    DefineHookFunction(DTADD_HF_PROJCLIENT, "st_color_basetranslation", 0.0);
+    DefineHookFunction(DTADD_HF_UI_TICK_PLAYER, "st_playr_exit_icons", 0.0);
+    DefineHookFunction(DTADD_HF_UI_TICK_PLAYER, "st_playr_assist", 0.0);
+    DefineHookFunction(DTADD_HF_UI_TICK_PLAYER, "st_playr_pointer_anim", -1.0);
+
+    CallACS("st_color_misc_translations");
+
     if(!IsNetworkGame()) terminate;
     CallACS("st_data_decorate");
     CallACS("st_data_mapinfo");
+}
+
+script "st_main_apidefs" (void)
+{
+    DefineAssistItem("TAG_EXITUNIT", "Satanium_ExitUnit", "STRMJ0", 1, DTADD_GRP_INNATE, false, false);
 }
 
 // Spawned -- Occurs intermittently, but most heavily on map start.
@@ -50,5 +85,7 @@ script "st_main_respawn" RESPAWN { CallACS("st_main_player", 1); }
 script "st_main_return" RESPAWN { CallACS("st_main_player", 2); }
 script "st_main_player" (int which)
 {
-    CallACS("st_player_startup");
+    if(GameType() == GAME_TITLE_MAP) terminate;
+    CallACS("st_playr_startup");
+    CallACS("st_playr_pointer");
 }

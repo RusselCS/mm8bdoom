@@ -19,7 +19,7 @@ function bool IsRGB(int x) { return ((x>>0)  & 0x000000FF) == 0; }
 world int GLB_PALETTE: activePalette[];
 int translationPalette[256][3];
 
-script "satanium_findPalette" OPEN CLIENTSIDE BUSY
+script "st_data_playpal" (void)
 {
     if(activePalette[PAL_INIT])
         terminate;
@@ -142,7 +142,7 @@ function int megapal(int idx, int slot) { return palette_data[idx][slot]; }
 function int playPal(int idx, int slot) { return activePalette[(idx*3)+slot]; }
 
 // replacements for the core define script
-script "satanium_CreatePlayerTranslation" (int id, int cyan, int blue)
+script "st_color_maketranslation" (int id, int cyan, int blue)
 {
     if(IsRGB(cyan) && IsRGB(blue)) {
 		CreateTranslation(id,
@@ -167,7 +167,7 @@ script "satanium_CreatePlayerTranslation" (int id, int cyan, int blue)
 	}
 }
 
-script "satanium_CreatePlayerTranslationGlow" (int id, int cyan, int blue, int black)
+script "st_color_maketranslationglow" (int id, int cyan, int blue, int black)
 {
     int blackThreshold = 27*27 + 27*27 + 27*27;
 
@@ -205,17 +205,9 @@ script "satanium_CreatePlayerTranslationGlow" (int id, int cyan, int blue, int b
     createFullTranslation(id);
 }
 
-script "satanium_actortranslationcorrection" OPEN CLIENTSIDE
+script "st_color_misc_translations" (void)
 {
-    // for(int i = 0; i < 256; i++) {
-    //     translationPalette[i][0] = megapal(i, 0);
-    //     translationPalette[i][1] = megapal(i, 1);
-    //     translationPalette[i][2] = megapal(i, 2);
-    // }
-    // createFullTranslation(CLR_SATANIUM_CORRECT);
-
     CreateTranslation(CLR_SATANIUM_DMG, 0:255=[255,255,255]:[255,255,255]);
-    DefineHookFunction(DTADD_HF_PROJCLIENT, "satanium_setbasetranslation", 0.0);
 }
 
 int currTranslation = CLR_SATANIUM_START;
@@ -225,14 +217,14 @@ function int newTranslationId(void)
 }
 
 world str 22: actors[];
-script "satanium_colorfix" (int e, int a, int b) EVENT
+script "st_color_fix" (int e, int a, int b) EVENT
 {
     if(e != GAMEEVENT_ACTOR_SPAWNED)
         terminate;
     if(ClassifyActor(0) & ACTOR_MISSILE)
         terminate;
 
-    CallACS("satanium_setbasetranslation");
+    CallACS("st_color_basetranslation");
 }
 
 int colorCount = 0;
@@ -242,7 +234,7 @@ world int GLB_COLORS: cloudInfo[];
 str holdInMemory[65536][2];
 int memoryHeld = 0;
 
-script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
+script "st_color_basetranslation" (void) CLIENTSIDE BUSY
 {
     if(GetUserCvar(ConsolePlayerNumber(), "satanium_disableactorcolors")) terminate;
     if(CheckForVar("user_nativeTranslation")) terminate;
@@ -429,7 +421,7 @@ script "satanium_setbasetranslation" (void) CLIENTSIDE BUSY
     memoryHeld++;
 }
 
-script "satanium_clearbasetranslations" UNLOADING
+script "st_color_unloading" UNLOADING
 {
     for(int i = 0; i < memoryHeld; i++)
     {
@@ -449,7 +441,7 @@ function int trnsControl(int ch)
 }
 
 int weColorReset = false;
-script "satanium_weaponenergycolor" (int tid, int pln)
+script "st_color_wecolor" (int tid, int pln)
 {
     if(pln < 0) {
         if(!weColorReset) {

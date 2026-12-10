@@ -9,358 +9,16 @@
 
 #include "8BDMMATH.acs"
 
-script "satanium_effect_open" OPEN
-{
-    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_fx_monsterblood", -65536.5);
-}
-
-// SPLATTERING --------------------------------------------------------------------------------------------------------
-
-int vilesActive = 0;
-int trackedViles[1000][4];
-int vileCount = 0;
-
-#define VILE_X 0
-#define VILE_Y 1
-#define VILE_Z 2
-#define VILE_H 3
-#define VILE_ACTIVE 4
-
-script "satanium_fx_registermonster" (int e, int a, int b) EVENT
-{
-    if(e != GAMEEVENT_ACTOR_SPAWNED)
-        terminate;
-    if(!CheckFlag(0, "ISMONSTER"))
-        terminate;
-
-    while(!CallACS("satanium_actorinit")) delay(1);
-
-    checkFlemoid();
-
-    if(checkArchvile()) {
-        int vileId = vileCount;
-        vileCount++;
-        trackedViles[vileId][VILE_X] = GetActorX(0);
-        trackedViles[vileId][VILE_Y] = GetActorY(0);
-        trackedViles[vileId][VILE_Z] = GetActorZ(0);
-        trackedViles[vileId][VILE_H] = GetActorProperty(0, AProp_Height);
-        trackedViles[vileId][VILE_ACTIVE] = false;
-        While(true) {
-            if(GetActorProperty(0, AProp_Health) <= 0) break;
-
-            if(isActive()) {
-                if(!trackedViles[vileId][VILE_ACTIVE]) {
-                    trackedViles[vileId][VILE_ACTIVE] = !trackedViles[vileId][VILE_ACTIVE];
-                    vilesActive++;
-                }
-                trackedViles[vileId][VILE_X] = GetActorX(0);
-                trackedViles[vileId][VILE_Y] = GetActorY(0);
-                trackedViles[vileId][VILE_Z] = GetActorZ(0);
-            } else {
-                if(trackedViles[vileId][VILE_ACTIVE]) {
-                    trackedViles[vileId][VILE_ACTIVE] = !trackedViles[vileId][VILE_ACTIVE];
-                    vilesActive--;
-                }
-            }
-            delay(1);
-        }
-
-        if(trackedViles[vileId][VILE_ACTIVE]) {
-            trackedViles[vileId][VILE_ACTIVE] = !trackedViles[vileId][VILE_ACTIVE];
-            vilesActive--;
-        }
-    }
-}
-
-function bool isActive(void)
-{
-    return ACS_NamedExecuteWithResult("satanium_hastarget?");
-}
-script "satanium_hastarget?" (void) { SetResultValue(SetActivator(0, AAPTR_TARGET)); }
-
-function bool checkArchvile(void)
-{
-    if(CheckInventory("Satanium_IsArchvile")) return true;
-    if(CheckInventory("Satanium_NotArchvile")) return false;
-    GiveInventory("Satanium_CheckArchvile", 1);
-    if(CheckInventory("Satanium_IsArchvile")) return true;
-    return false;
-}
-
-str flemoidMonsters[1000][2];
-int flemoidTypeCount = 0;
-
-function bool checkFlemoid(void)
-{
-    if(CheckInventory("Satanium_IsFlemoid")) return true;
-    if(CheckInventory("Satanium_NotFlemoid")) return false;
-
-    str cls = GetActorClass(0);
-    int ret = -1;
-
-    for(int i = 0; i < flemoidTypeCount; i++) {
-        if(StrCmp(cls, flemoidMonsters[i][0]) == 0) {
-            ret = flemoidMonsters[i][1];
-        }
-    }
-
-    str game = CallACS("satanium_getactorfield", cls, FIELD_GAME);
-    ret = (StrICmp(game, "Chex") == 0);
-
-    if(ret > 0)
-    {
-        GiveInventory("Satanium_IsFlemoid", 1);
-    }
-    else
-    {
-        GiveInventory("Satanium_NotFlemoid", 1);
-        ret = false;
-    }
-
-    flemoidMonsters[flemoidTypeCount][0] = cls;
-    flemoidMonsters[flemoidTypeCount][1] = ret;
-    flemoidTypeCount++;
-
-    return ret;
-}
-
-#define BLOOD_SMALL 0
-#define BLOOD_BIG 1
-#define BLOOD_FLOOR 2
-#define BLOOD_REVERSE 3
-str bloodSplatters[4][2] = {
-    {"Satanium_Blood_Small", "Satanium_Blood_Small_Green"},
-    {"Satanium_Blood_Big", "Satanium_Blood_Big_Green"},
-    {"Satanium_Blood_Floor", "Satanium_Blood_Floor_Green"},
-    {"Satanium_Blood_Reverse", "Satanium_Blood_Reverse_Green"},
-};
-
-script "satanium_fx_monsterblood" (int ev, int dmg, int type)
-{
-    if(!CheckFlag(0,"ISMONSTER"))
-        terminate;
-
-    if(CheckFlag(0,"NOBLOOD") && CheckInventory("Satanium_IsBleeding")==0)
-        terminate;
-
-    if(!DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE))
-        terminate;
-
-    if(!MM8BDMPlayer())
-        terminate;
-    dmg = DamageHook_GetEventResult();
-
-    // [Russ] No need to check succeed here.
-    DamageHook_SetActivator(0, AAPTR_DAMAGE_INFLICTOR);
-    int shotX = GetActorX(0);
-    int shotY = GetActorY(0);
-    int shotZ = GetActorZ(0) + GetActorProperty(0, APROP_Height) / 2;
-
-    if(!DamageHook_SetActivator(0, AAPTR_DAMAGE_TARGET))
-        terminate;
-
-    int bodyX = GetActorX(0);
-    int bodyY = GetActorY(0);
-    int bodyZ = GetActorZ(0);
-    int height = GetActorProperty(0, APROP_Height);
-
-    if(dmg >= GetActorProperty(0, AProp_Health)) {
-        int u = UniqueTID();
-        SpawnForced(bloodSplatters[1][checkFlemoid()], bodyX, bodyY, bodyZ+3*height/5, u, 0);
-        int scale = height/32; // 32 is the height of the sprite's core.
-        SetActorProperty(u, AProp_ScaleX, scale);
-        SetActorProperty(u, AProp_ScaleY, scale);
-        Thing_ChangeTID(u, 0);
-        ACS_NamedExecuteWithResult("core_changeactorflag", "INVISIBLE", true);
-
-        if(SetActorState(0, "Raise")) { // 👻
-            ACS_NamedExecuteWithResult("satanium_waitforrevive");
-        }
-        terminate;
-    }
-
-    GiveInventory("Satanium_HitFlash", 1);
-    if(CheckInventory("Satanium_JustBled"))
-        terminate;
-    GiveInventory("Satanium_JustBled", 1);
-
-    int rad = GetActorProperty(0, APROP_Radius);
-
-    int bloodX = clamp(shotX, bodyX - rad, bodyX + rad);
-    int bloodY = clamp(shotY, bodyY - rad, bodyY + rad);
-    int bloodZ = clamp(shotZ, bodyZ, bodyZ + height);
-
-    SpawnForced(bloodSplatters[0][checkFlemoid()], bloodX, bloodY, bloodZ, 0, 0);
-
-    if(CheckInventory("Satanium_HitDim"))
-        terminate;
-
-    Thing_SetTranslation(0, CLR_SATANIUM_DMG);
-    CallACS("core_changeactorflag", "BRIGHT", true);
-    while(Checkinventory("Satanium_HitFlash")) delay(1);
-    Thing_SetTranslation(0, 0);
-    CallACS("core_changeactorflag", "BRIGHT", false);
-    GiveInventory("Satanium_HitDim", 1);
-}
-
-script "satanium_waitforrevive" (void)
-{
-    int height = GetActorProperty(0, APROP_Height);
-    int scale = height/32; // 32 is the height of the sprite's core.
-    int yaw = GetActorAngle(0) >> 8;
-    while(getActorZ(0) - GetActorFloorZ(0) > 0) delay(1);
-
-    int bodyX = GetActorX(0);
-    int bodyY = GetActorY(0);
-    int bodyZ = GetActorZ(0);
-
-    int mon = UniqueTID();
-    int at = ActivatorTID();
-    Thing_ChangeTID(0, mon);
-    int fx = UniqueTID();
-
-    SpawnForced(bloodSplatters[BLOOD_FLOOR][checkFlemoid()], bodyX, bodyY, bodyZ+0.1, fx, yaw);
-    SetActivator(fx);
-    SetActorProperty(0, AProp_ScaleX, scale);
-    SetActorProperty(0, AProp_ScaleY, scale);
-    SetPointer(AAPTR_MASTER, mon);
-    Thing_ChangeTID(0, 0);
-    SetActivator(mon);
-
-    SpawnForced("Satanium_Pentagram_Floor", bodyX, bodyY, bodyZ+0.2, fx, 0);
-    SetActivator(fx);
-    SetActorProperty(0, AProp_ScaleX, scale);
-    SetActorProperty(0, AProp_ScaleY, scale);
-    SetPointer(AAPTR_MASTER, mon);
-    ACS_NamedExecuteWithResult("satanium_flatsprite");
-    Thing_ChangeTID(0, 0);
-    SetActivator(mon);
-
-    Thing_ChangeTID(0, at);
-
-    int waitingForVile = false;
-    while(true) {
-        if(GetCvar("sv_satanium_disablevilechecks")) {
-            delay(1);
-            continue;
-        }
-
-        int res = checkForViles(bodyX, bodyY, bodyZ);
-
-        if(res == -1) {
-            if(waitingForVile) {
-                waitingForVile = !waitingForVile;
-                GiveInventory("Satanium_Archvile_State_Gone_CI", 1); // Resting state.
-            }
-            delay(5);
-            continue;
-        }
-
-        if(res == true) {
-            if(!waitingForVile) {
-                waitingForVile = !waitingForVile;
-                GiveInventory("Satanium_Archvile_State_Wander_CI", 1); // Waiting for vile state.
-            }
-        } else {
-            if(waitingForVile) {
-                waitingForVile = !waitingForVile;
-                GiveInventory("Satanium_Archvile_State_Gone_CI", 1); // Resting state.
-            }
-        }
-
-        delay(1);
-        if(GetActorProperty(0, AProp_Health) > 0) break;
-    }
-    GiveInventory("Satanium_Archvile_State_Revive_CI", 1); // Revive state.
-
-    fx = UniqueTID();
-    SpawnForced(bloodSplatters[BLOOD_REVERSE][checkFlemoid()], bodyX, bodyY, bodyZ+3*height/5, fx, 0);
-    SetActorProperty(fx, AProp_ScaleX, scale);
-    SetActorProperty(fx, AProp_ScaleY, scale);
-    Thing_ChangeTID(fx, 0);
-
-    ACS_NamedExecuteWithResult("core_changeactorflag", "INVISIBLE", false);
-    Thing_SetTranslation(0, CLR_SATANIUM_RES1);
-    Delay(12);
-    Thing_SetTranslation(0, CLR_SATANIUM_RES2);
-    Delay(12);
-    Thing_SetTranslation(0, CLR_SATANIUM_RES3);
-    Delay(12);
-    Thing_SetTranslation(0, CLR_SATANIUM_BLANK);
-}
-
-function int checkForViles(int bodyx, int bodyy, int bodyz)
-{
-    if(vilesActive == 0) return false;
-    // int tooFar = true;
-    // for(int i = 0; i < vileCount; i++) {
-    //     if(!trackedViles[i][VILE_ACTIVE]) continue;
-    //     if(abs(bodyX-trackedViles[i][VILE_X]) > 128.0) continue;
-    //     if(abs(bodyY-trackedViles[i][VILE_Y]) > 128.0) continue;
-    //     if(abs(bodyZ-trackedViles[i][VILE_Z]) > 128.0) continue;
-    //     tooFar = false;
-    //     if(canISeeItXYZH(0, trackedViles[i][VILE_X], trackedViles[i][VILE_Y], trackedViles[i][VILE_Z], trackedViles[i][VILE_H]) == YES)
-    //         return true;
-    // }
-    // if(tooFar) return -1;
-    return false;
-}
-
-#define STR_CONT_LIMIT 300
-int contText[STR_CONT_LIMIT];
-int contKey[STR_CONT_LIMIT];
-
-function int strFind(str text, str key)
-{
-    int textlen = StrLen(text);
-    int keylen = StrLen(key);
-
-    if(keyLen > STR_CONT_LIMIT) return -1;
-    if(textlen > STR_CONT_LIMIT) return -1;
-    if(keyLen > textLen) return -1;
-
-    if(StrICmp(text, key) == 0)
-        return 0;
-
-    StrCpy(a:contText, text, 0);
-    StrCpy(a:contKey, Key, 0);
-
-    for(int i = 0; i < textLen-keyLen; i++) {
-        for(int j = 0; j < keyLen; j++) {
-            if(charToLower(contText[i+j]) != charToLower(contKey[j]))
-                break;
-        }
-        if(j == keyLen)
-            return i;
-    }
-    return -1;
-}
-
-function bool isLowerCase(int ch)
-{
-    return ch >= 'a' && ch <= 'z';
-}
-
-function bool isUpperCase(int ch)
-{
-    return ch >= 'A' && ch <= 'Z';
-}
-
-function int charToLower(int ch)
-{
-    if(isUpperCase(ch))
-        return (ch+32);
-    return ch;
-}
-
 // FAKE FLATSPRITES ---------------------------------------------------------------------------------------------------
 
 int px, py, pz;
-int ppitch, pyaw;
+int ppitch, pyaw, pfov;
 int plastupdate = -1;
 
-script "satanium_flatsprite" (int zoffs) CLIENTSIDE
+script "st_fx_flatsprite" (int zoffs) CLIENTSIDE
 {
+    terminate;
+
     zoffs <<= 16;
 
     int baseScale = GetActorProperty(0, APROP_ScaleY);
@@ -386,7 +44,7 @@ script "satanium_flatsprite" (int zoffs) CLIENTSIDE
         if(canModels()) {
             scale = baseScale;
         } else {
-            ACS_NamedExecuteWithResult("satanium_wherecamera", cln);
+            ACS_NamedExecuteWithResult("st_sys_wherecam", cln);
 
             int xy = VectorLength(GetActorX(0)-px, GetActorY(0)-py);
             int z = abs((GetActorZ(0)+zoffs)-pz);
@@ -413,7 +71,7 @@ script "satanium_flatsprite" (int zoffs) CLIENTSIDE
     }
 }
 
-script "satanium_wherecamera" (int who)
+script "st_sys_wherecam" (int who)
 {
     if(plastupdate >= Timer())
         terminate;
@@ -424,6 +82,7 @@ script "satanium_wherecamera" (int who)
     pz = GetActorZ(0)+GetActorProperty(0, APROP_ViewHeight);
     ppitch = GetActorPitch(0);
     pyaw = GetActorAngle(0);
+    pfov = who >= 0 ? GetPlayerInfo(who, PLAYERINFO_FOV) : 90;
     plastupdate = Timer();
 }
 

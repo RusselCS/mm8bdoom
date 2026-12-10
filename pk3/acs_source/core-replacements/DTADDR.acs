@@ -78,13 +78,13 @@ Script "core_DefineWeapon_S" (void)
 
 script "core_CreatePlayerTranslation_S" (int id, int cyan, int blue)
 {
-	ACS_NamedExecuteWithResult("satanium_CreatePlayerTranslation", id, cyan, blue);
+	ACS_NamedExecuteWithResult("st_color_maketranslation", id, cyan, blue);
 	SetResultValue(DTADDR_defineTranslation(id));
 }
 
 script "core_CreatePlayerTranslationGlow_S" (int id, int cyan, int blue, int black)
 {
-	ACS_NamedExecuteWithResult("satanium_CreatePlayerTranslationGlow", id, cyan, blue, black);
+	ACS_NamedExecuteWithResult("st_color_maketranslationGlow", id, cyan, blue, black);
 	SetResultValue(DTADDR_defineTranslation(id));
 }
 

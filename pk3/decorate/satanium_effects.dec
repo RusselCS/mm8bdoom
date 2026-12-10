@@ -86,6 +86,9 @@ actor Satanium_CheckArchvile : CustomInventory
     }
 }
 
+actor Satanium_IsRaisable : Once {}
+actor Satanium_NotRaisable : Once {}
+
 // Gotta mark corpses somehow...
 actor Satanium_Blood_Floor : BasicGraphicEffect
 {
@@ -95,7 +98,7 @@ actor Satanium_Blood_Floor : BasicGraphicEffect
     States
     {
         Spawn:
-            S_BL Q 0 nodelay A_ClientsideACSExecute("satanium_flatsprite")
+            S_BL Q 0 nodelay A_ClientsideACSExecute("st_fx_flatsprite")
             S_BL QR 2
             wait
         ACSState2: // Archvile revive successful.
@@ -210,7 +213,7 @@ actor Satanium_Pentagram_Raise : Satanium_Pentagram_Floor
     {
         Spawn:
             TNT1 A 0 nodelay A_SetScale(scalex, scalex) // need scalex on both because flatsprite script tweaks scaley
-            TNT1 A 0 A_ClientsideACSExecute("satanium_flatsprite", -4)
+            TNT1 A 0 A_ClientsideACSExecute("st_fx_flatsprite", -4)
             TNT1 A 0 A_JumpIf(momz == 0, "Animate")
             goto Float
         Animate:
@@ -271,12 +274,12 @@ actor Satanium_IsFlemoid : Once {}
 actor Satanium_NotFlemoid : Once {}
 
 // Need to reset colors on an actor that's ACS-controlled
-actor satanium_setbasetranslation_ci : CustomInventory
+actor st_translation_ci : CustomInventory
 {
     States
     {
     Pickup:
-        TNT1 A 0 ACS_NamedExecuteWithResult("satanium_setbasetranslation")
+        TNT1 A 0 ACS_NamedExecuteWithResult("st_translation")
         stop
     }
 }

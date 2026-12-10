@@ -12,8 +12,8 @@ script 666 (int secret)
     if(IsNetworkGame()) {
         CallACS("st_level_exit", secret, 0);
     } else {
-        CallACS("st_player_levelend");
-        CallACS("satanium_curtain_end", secret, 0);
+        CallACS("st_playr_levelend");
+        CallACS("st_intrm_end", secret, 0);
     }
 }
 
@@ -26,7 +26,7 @@ script "st_level_exit" (int secret, int entrance)
 }
 
 #define curtain_frames 12
-script "satanium_curtain_end" (int secret, int entrance)
+script "st_intrm_end" (int secret, int entrance)
 {
     str frames[curtain_frames] = {
         "ST_CRT11", "ST_CRT10", "ST_CRT09", "ST_CRT08",
@@ -59,7 +59,7 @@ script "satanium_curtain_end" (int secret, int entrance)
     ChangeLevel(level, entrance, CHANGELEVEL_NOINTERMISSION|CHANGELEVEL_RESETHEALTH|CHANGELEVEL_RESETINVENTORY, GameSkill());
 }
 
-script "satanium_curtain_open" (int del)
+script "st_intrm_open" (int del)
 {
     if(GameType() == GAME_TITLE_MAP) terminate;
     str frames[curtain_frames] = {

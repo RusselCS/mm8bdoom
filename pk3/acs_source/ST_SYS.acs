@@ -13,50 +13,6 @@
 
 #import "8BDT.acs"
 
-script "satanium_aircontrol" OPEN
-{
-    // TESTING
-
-    // Vanilla MM8BDM
-    SetAirControl(0.5);
-
-    // Full speed air movement
-    // SetAirControl(0.272);
-
-    SetGameplaySetting("sv_nojump", false);
-    SetGameplaySetting("sv_allowjump", true);
-}
-
-script "satanium_modlib" OPEN
-{
-    DefineAssistItem("TAG_EXITUNIT", "Satanium_ExitUnit", "STRMJ0", 1, DTADD_GRP_INNATE, false, false);
-    DefineAssistItem("TAG_REMOTECONTROL", "Satanium_RemoteController", "STRMK0", 1, DTADD_GRP_INNATE, false, false);
-}
-
-script "satanium_modlib_c" OPEN CLIENTSIDE
-{
-    InitializeDataForClients("satanium_modlib");
-
-    DefineAssistDisplay("satanium_assist");
-}
-
-script "satanium_assist" (int tid, int pln) CLIENTSIDE
-{
-    SetAssistBarCallbackScript(GetAssistBarID(), "satanium_drawkeys");
-}
-
-script "satanium_drawkeys" (int x, int y, int scale, int alpha)
-{
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 0)) displayIcon(0, "STKEYRC", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 1)) displayIcon(0, "STKEYBC", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 2)) displayIcon(0, "STKEYYC", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 3)) displayIcon(0, "STKEYRS", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 4)) displayIcon(0, "STKEYBS", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 5)) displayIcon(0, "STKEYYS", x, y, scale, scale, alpha, 0, 0);
-
-    displayIcon(0, "STKEYBG", x, y, scale, scale, alpha, 0, 0);
-}
-
 script "satanium_callhook" (int hook, int a, int b, int c)
 {
 	for(int i = 0; i < MAX_CUSTOMHOOKFUNCTION; i++) {
@@ -91,7 +47,7 @@ script "satanium_replace_codes" OPEN CLIENTSIDE
     while(HookFunctions_Max[DTADD_HF_UI_TICK_ALWAYS] == 0) delay(1);
     for(int i = 0; i < HookFunctions_Max[DTADD_HF_UI_TICK_ALWAYS]; i++) {
         if(StrCmp(getHookFunction(DTADD_HF_UI_TICK_ALWAYS, i), "core_weaponenergycolor") == 0) {
-            setHookFunction(DTADD_HF_UI_TICK_ALWAYS, i, "satanium_weaponenergycolor");
+            setHookFunction(DTADD_HF_UI_TICK_ALWAYS, i, "st_color_wecolor");
         }
     }
 }
@@ -108,25 +64,3 @@ script "satanium_transferpointers" (int src, int dest, int srcptr, int destptr)
 }
 
 script "satanium_transferpointers_get" (int slot) { SetResultValue(transferPointerStats[slot]); }
-
-int connectTimes[64];
-script "satanium_safety_connect" (int e, int a, int b) EVENT
-{
-    if(e != GAMEEVENT_PLAYERCONNECT) terminate;
-    connectTimes[a] = Timer();
-}
-
-script "satanium_safety_enter" ENTER
-{
-    if(GameType() != GAME_NET_COOPERATIVE) terminate;
-    int pln = PlayerNumber();
-    if(PlayerIsBot(pln)) terminate;
-    if(Timer()-connectTimes[pln] < 5) {
-        KickFromGame(pln, "Player joined during their loading period.");
-    }
-}
-
-script "satanium_reroll" (void) NET
-{
-    ChangeLevel(StrParam(n:PRINTNAME_LEVEL), 0, CHANGELEVEL_NOINTERMISSION|CHANGELEVEL_RESETHEALTH|CHANGELEVEL_RESETINVENTORY, GameSkill());
-}
