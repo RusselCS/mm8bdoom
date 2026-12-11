@@ -90,6 +90,3 @@ script "st_intrm_open" (int del)
         Delay(4);
     }
 }
-
-script "st_test_unloading" UNLOADING { Log(n:PRINTNAME_LEVEL, s:" unloading"); }
-script "st_test_init" (int e, int a, int b) EVENT { if(e == GAMEEVENT_LEVEL_INIT) Log(n:PRINTNAME_LEVEL, s:" init"); }

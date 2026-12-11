@@ -217,10 +217,8 @@ function int newTranslationId(void)
 }
 
 world str 22: actors[];
-script "st_color_fix" (int e, int a, int b) EVENT
+script "st_color_fix" (void)
 {
-    if(e != GAMEEVENT_ACTOR_SPAWNED)
-        terminate;
     if(ClassifyActor(0) & ACTOR_MISSILE)
         terminate;
 

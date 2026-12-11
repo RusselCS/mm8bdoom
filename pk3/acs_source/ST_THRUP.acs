@@ -9,17 +9,7 @@ script "satanium_thrup_playerspawn" ENTER
     SetActorProperty(0, AProp_Species, "Satanium_Object");
 }
 
-script "satanium_propthru_propspecies" (int e, int a, int b) EVENT
+script "satanium_propthru_propspecies" (void)
 {
-    if(e != GAMEEVENT_ACTOR_SPAWNED) terminate;
-
-    int filter = ACTOR_PLAYER | ACTOR_BOT | ACTOR_VOODOODOLL | ACTOR_MONSTER | ACTOR_ALIVE | ACTOR_DEAD | ACTOR_MISSILE;
-    if(ClassifyActor(0) & filter) terminate;
-
-    if(CheckFlag(0, "SHOOTABLE")) terminate;
-    if(CheckFlag(0, "SPECIAL")) terminate;
-    if(!CheckFlag(0, "SOLID")) terminate;
-    if(CheckFlag(0, "CANPASS")) terminate;
-
     SetActorProperty(0, AProp_Species, "Satanium_Object");
 }

@@ -21,12 +21,8 @@ int vileCount = 0;
 #define VILE_H 3
 #define VILE_ACTIVE 4
 
-script "st_monst_status" (int e, int a, int b) EVENT
+script "st_monst_status" (void)
 {
-    if(e != GAMEEVENT_ACTOR_SPAWNED)
-        terminate;
-    if(!CheckFlag(0, "ISMONSTER"))
-        terminate;
     while(!CallACS("satanium_actorinit")) delay(1);
 
     // All the lockpicking flags that let monsters "pretend" they're players, in the eyes of normal systems.
@@ -120,14 +116,9 @@ script "st_monst_status" (int e, int a, int b) EVENT
 //
 script "st_monst_damage" (int e, int dmg, int type)
 {
-    if(!CheckFlag(0,"ISMONSTER"))
-        terminate;
-
-    if(!DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE))
-        terminate;
-
-    if(!MM8BDMPlayer())
-        terminate;
+    if(!(ClassifyActor(0) & ACTOR_MONSTER)) terminate;
+    if(!DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE)) terminate;
+    if(!MM8BDMPlayer()) terminate;
 
     if(DamageHook_SetActivator(0, AAPTR_DAMAGE_INFLICTOR))
         if(CallACS("satanium_getactorfield", GetActorClass(0), FIELD_GAME) != 0)
@@ -135,8 +126,7 @@ script "st_monst_damage" (int e, int dmg, int type)
 
     dmg = DamageHook_GetEventResult();
 
-    if(dmg >= 1000000)
-        terminate;
+    if(dmg >= 1000000) terminate;
 
     // int overDmg = dmg / 6;
     // if(overDmg <= 0)
@@ -294,7 +284,7 @@ function bool checkRaisable(void)
     } else {
         GiveInventory("Satanium_NotRaisable", 1);
     }
-    return false;
+    return checkRaisable();
 }
 
 #define BLOOD_SMALL 0
@@ -310,21 +300,16 @@ str bloodSplatters[4][2] = {
 
 script "st_monst_bleed" (int ev, int dmg, int type)
 {
-    if(!CheckFlag(0,"ISMONSTER"))
-        terminate;
-
-    if(CheckFlag(0,"NOBLOOD") && CheckInventory("Satanium_IsBleeding")==0)
-        terminate;
-
-    if(!DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE))
-        terminate;
-
-    if(!MM8BDMPlayer())
-        terminate;
+    if(!CheckFlag(0,"ISMONSTER")) terminate;
+    if(CheckFlag(0,"NOBLOOD") && CheckInventory("Satanium_IsBleeding")==0) terminate;
+    if(!DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE)) terminate;
+    if(!MM8BDMPlayer()) terminate;
     dmg = DamageHook_GetEventResult();
+    if(dmg == 0) terminate;
 
     // [Russ] No need to check succeed here.
     DamageHook_SetActivator(0, AAPTR_DAMAGE_INFLICTOR);
+
     int shotX = GetActorX(0);
     int shotY = GetActorY(0);
     int shotZ = GetActorZ(0) + GetActorProperty(0, APROP_Height) / 2;
@@ -344,10 +329,12 @@ script "st_monst_bleed" (int ev, int dmg, int type)
         SetActorProperty(u, AProp_ScaleX, scale);
         SetActorProperty(u, AProp_ScaleY, scale);
         Thing_ChangeTID(u, 0);
-        ACS_NamedExecuteWithResult("core_changeactorflag", "INVISIBLE", true);
-
-        if(SetActorState(0, "Raise")) { // 👻
-            ACS_NamedExecuteWithResult("satanium_waitforrevive");
+        if(checkRaisable()) { // 👻
+            int oldStyle = GetActorProperty(0, AProp_RenderStyle);
+            SetActorProperty(0, AProp_RenderStyle, STYLE_None);
+            CallACS("st_monst_deathanim", oldStyle);
+        } else {
+            CallACS("st_monst_deathanim", -1);
         }
         terminate;
     }
@@ -376,12 +363,12 @@ script "st_monst_bleed" (int ev, int dmg, int type)
     GiveInventory("Satanium_HitDim", 1);
 }
 
-script "satanium_waitforrevive" (void)
+script "st_monst_deathanim" (int oldStyle)
 {
     int height = GetActorProperty(0, APROP_Height);
     int scale = height/32; // 32 is the height of the sprite's core.
     int yaw = GetActorAngle(0) >> 8;
-    while(getActorZ(0) - GetActorFloorZ(0) > 0) delay(1);
+    if(oldStyle != -1) while(getActorZ(0) - GetActorFloorZ(0) > 0) delay(1);
 
     int bodyX = GetActorX(0);
     int bodyY = GetActorY(0);
@@ -392,6 +379,62 @@ script "satanium_waitforrevive" (void)
     Thing_ChangeTID(0, mon);
     int fx = UniqueTID();
 
+    if(oldStyle == -1) {
+        SpawnForced("st_burndeath", bodyX, bodyY, bodyZ+height/2, fx, 0);
+        SetActivator(fx);
+        SetActorProperty(0, AProp_ScaleX, scale);
+        SetActorProperty(0, AProp_ScaleY, scale);
+        SetPointer(AAPTR_MASTER, mon);
+        Thing_ChangeTID(0, 0);
+        SetActivator(mon);
+
+        Thing_ChangeTID(0, at);
+
+        int bsX = GetActorProperty(0, AProp_ScaleX);
+        int bsY = GetActorProperty(0, AProp_ScaleY);
+        int bg = GetActorProperty(0, AProp_Gravity);
+        int i;
+
+        // Special effects stuff.
+        PlaySound(0, GetActorProperty(0, APROP_DeathSound), CHAN_VOICE, 1.0, false, ATTN_NORM);
+        SetActorProperty(0, APROP_DeathSound, "DSNONE");
+        SetActorProperty(0, AProp_Gravity, 0.0);
+        SetActorPosition(0, GetActorX(0) + 2.5, GetActorY(0) + 2.5, GetActorZ(0), false);
+        for(i = 0; i < 2; i++) { SetActorState(0, "Death"); delay(1); }
+        SetActorPosition(0, GetActorX(0) - 5.0, GetActorY(0) - 5.0, GetActorZ(0), false);
+        for(i = 0; i < 2; i++) { SetActorState(0, "Death"); delay(1); }
+        SetActorPosition(0, GetActorX(0) + 2.5, GetActorY(0) + 2.5, GetActorZ(0), false);
+
+        // Actual needed for the effect.
+        SetActorProperty(0, AProp_ScaleX, FixedMul(0.8431, bsX));
+        SetActorProperty(0, AProp_ScaleY, FixedMul(1.1200, bsY));
+        Thing_SetTranslation(0, CLR_SATANIUM_RES3);
+
+        for(i = 0; i < 5; i++) { SetActorState(0, "Death"); delay(1); }
+
+        SetActorProperty(0, AProp_ScaleX, FixedMul(0.2941, bsX));
+        SetActorProperty(0, AProp_ScaleY, FixedMul(1.2667, bsY));
+        Thing_SetTranslation(0, CLR_SATANIUM_RES2);
+
+        for(i = 0; i < 5; i++) { SetActorState(0, "Death"); delay(1); }
+
+        SetActorProperty(0, AProp_ScaleX, FixedMul(0.0392, bsX));
+        SetActorProperty(0, AProp_ScaleY, FixedMul(1.3733, bsY));
+        Thing_SetTranslation(0, CLR_SATANIUM_RES1);
+
+        for(i = 0; i < 5; i++) { SetActorState(0, "Death"); delay(1); }
+
+        SetActorProperty(0, AProp_ScaleX, FixedMul(0.0392, bsX));
+        SetActorProperty(0, AProp_ScaleY, FixedMul(1.3733, bsY));
+        SetActorProperty(0, AProp_RenderStyle, STYLE_NONE);
+        Thing_SetTranslation(0, CLR_SATANIUM_BLANK);
+        SetActorProperty(0, AProp_ScaleX, bsX);
+        SetActorProperty(0, AProp_ScaleY, bsY);
+        SetActorProperty(0, AProp_Gravity, bg);
+
+        terminate;
+    }
+
     SpawnForced(bloodSplatters[BLOOD_FLOOR][checkFlemoid()], bodyX, bodyY, bodyZ+0.1, fx, yaw);
     SetActivator(fx);
     SetActorProperty(0, AProp_ScaleX, scale);
@@ -400,51 +443,51 @@ script "satanium_waitforrevive" (void)
     Thing_ChangeTID(0, 0);
     SetActivator(mon);
 
-    SpawnForced("Satanium_Pentagram_Floor", bodyX, bodyY, bodyZ+0.2, fx, 0);
-    SetActivator(fx);
-    SetActorProperty(0, AProp_ScaleX, scale);
-    SetActorProperty(0, AProp_ScaleY, scale);
-    SetPointer(AAPTR_MASTER, mon);
-    ACS_NamedExecuteWithResult("st_fx_flatsprite");
-    Thing_ChangeTID(0, 0);
-    SetActivator(mon);
+    // SpawnForced("Satanium_Pentagram_Floor", bodyX, bodyY, bodyZ+0.2, fx, 0);
+    // SetActivator(fx);
+    // SetActorProperty(0, AProp_ScaleX, scale);
+    // SetActorProperty(0, AProp_ScaleY, scale);
+    // SetPointer(AAPTR_MASTER, mon);
+    // ACS_NamedExecuteWithResult("st_fx_flatsprite");
+    // Thing_ChangeTID(0, 0);
+    // SetActivator(mon);
 
     Thing_ChangeTID(0, at);
 
     int waitingForVile = false;
     while(true) {
-        if(GetCvar("sv_satanium_disablevilechecks")) {
-            delay(1);
-            continue;
-        }
+        // if(GetCvar("sv_satanium_disablevilechecks")) {
+        //     delay(1);
+        //     continue;
+        // }
 
-        int res = checkForViles(bodyX, bodyY, bodyZ);
+        // int res = checkForViles(bodyX, bodyY, bodyZ);
 
-        if(res == -1) {
-            if(waitingForVile) {
-                waitingForVile = !waitingForVile;
-                GiveInventory("Satanium_Archvile_State_Gone_CI", 1); // Resting state.
-            }
-            delay(5);
-            continue;
-        }
+        // if(res == -1) {
+        //     if(waitingForVile) {
+        //         waitingForVile = !waitingForVile;
+        //         GiveInventory("Satanium_Archvile_State_Gone_CI", 1); // Resting state.
+        //     }
+        //     delay(5);
+        //     continue;
+        // }
 
-        if(res == true) {
-            if(!waitingForVile) {
-                waitingForVile = !waitingForVile;
-                GiveInventory("Satanium_Archvile_State_Wander_CI", 1); // Waiting for vile state.
-            }
-        } else {
-            if(waitingForVile) {
-                waitingForVile = !waitingForVile;
-                GiveInventory("Satanium_Archvile_State_Gone_CI", 1); // Resting state.
-            }
-        }
+        // if(res == true) {
+        //     if(!waitingForVile) {
+        //         waitingForVile = !waitingForVile;
+        //         GiveInventory("Satanium_Archvile_State_Wander_CI", 1); // Waiting for vile state.
+        //     }
+        // } else {
+        //     if(waitingForVile) {
+        //         waitingForVile = !waitingForVile;
+        //         GiveInventory("Satanium_Archvile_State_Gone_CI", 1); // Resting state.
+        //     }
+        // }
 
         delay(1);
         if(GetActorProperty(0, AProp_Health) > 0) break;
     }
-    GiveInventory("Satanium_Archvile_State_Revive_CI", 1); // Revive state.
+    // GiveInventory("Satanium_Archvile_State_Revive_CI", 1); // Revive state.
 
     fx = UniqueTID();
     SpawnForced(bloodSplatters[BLOOD_REVERSE][checkFlemoid()], bodyX, bodyY, bodyZ+3*height/5, fx, 0);
@@ -452,7 +495,7 @@ script "satanium_waitforrevive" (void)
     SetActorProperty(fx, AProp_ScaleY, scale);
     Thing_ChangeTID(fx, 0);
 
-    ACS_NamedExecuteWithResult("core_changeactorflag", "INVISIBLE", false);
+    SetActorProperty(0, AProp_RenderStyle, oldStyle);
     Thing_SetTranslation(0, CLR_SATANIUM_RES1);
     Delay(12);
     Thing_SetTranslation(0, CLR_SATANIUM_RES2);

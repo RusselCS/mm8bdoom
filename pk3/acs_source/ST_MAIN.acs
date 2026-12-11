@@ -11,14 +11,88 @@
 
 #include "DTADD.acs"
 
-script "st_main_event_dispatcher" (int e, int a, int b) EVENT
+#import "8BDT.acs"
+
+str event_scripts[21] = {
+    "st_nop", // GAMEEVENT_PLAYERFRAGS
+    "st_nop", // GAMEEVENT_MEDALS
+    "st_nop", // GAMEEVENT_CAPTURES
+    "st_nop", // GAMEEVENT_TOUCHES
+    "st_nop", // GAMEEVENT_RETURNS
+    "st_nop", // GAMEEVENT_ROUND_STARTS
+    "st_nop", // GAMEEVENT_ROUND_ENDS
+    "st_nop", // GAMEEVENT_ROUND_ABORTED
+    "st_nop", // GAMEEVENT_CHAT
+    "st_nop", // GAMEEVENT_PLAYERCONNECT
+    "st_main_ev_spawn", // GAMEEVENT_ACTOR_SPAWNED
+    "st_nop", // GAMEEVENT_ACTOR_DAMAGED
+    "st_nop", // GAMEEVENT_ACTOR_DAMAGED_PREMOD
+    "st_nop", // GAMEEVENT_DOMINATION_CONTROL
+    "st_nop", // GAMEEVENT_DOMINATION_POINT
+    "st_nop", // GAMEEVENT_PLAYERLEAVESSERVER
+    "st_main_ev_init", // GAMEEVENT_LEVEL_INIT
+    "st_nop", // GAMEEVENT_JOINQUEUECHANGED
+    "st_nop", // GAMEEVENT_DOMINATION_PRECONTROL
+    "st_nop", // GAMEEVENT_DOMINATION_CONTEST
+    "st_nop", // GAMEEVENT_PLAYERJOINS
+};
+
+script "st_nop" (void) {}
+script "st_main_ev_dispatcher" (int e, int a, int b) EVENT
 {
-    if(e == GAMEEVENT_LEVEL_INIT) CallACS("st_main_events_init");
-    if(e == GAMEEVENT_ACTOR_SPAWNED) terminate;
+    CallACS(event_scripts[e]);
 }
 
 // Init -- Occurs on start of every map.
-script "st_main_events_init" (void) {  }
+script "st_main_ev_init" (void) {  }
+
+// Spawn -- Occurs on GAMEEVENT_ACTOR_SPAWNED. Happens literally every time something spawns.
+script "st_main_ev_spawn" (void)
+{
+    CallACS("st_main_ev_monstspawn");
+    CallACS("st_main_ev_propspawn");
+    CallACS("st_main_ev_otherspawn");
+}
+
+int monstInit = false;
+script "st_main_ev_monstspawn" (void)
+{
+    if(!(ClassifyActor(0) & ACTOR_MONSTER)) terminate;
+    if(!monstInit) {
+        monstInit = true;
+        DefineCustomHookFunction("st_hf_monst", "st_monst_status", 0.0);
+    }
+    CallACS("st_hook_emit", "st_hf_monst");
+}
+
+int otherInit = false;
+script "st_main_ev_otherspawn" (void)
+{
+    if(!otherInit) {
+        otherInit = true;
+        DefineCustomHookFunction("st_hf_other", "st_color_fix", 0.0);
+    }
+    CallACS("st_hook_emit", "st_hf_other");
+}
+
+int propInit = false;
+script "st_main_ev_propspawn" (void)
+{
+    int filter = ACTOR_PLAYER | ACTOR_BOT | ACTOR_VOODOODOLL | ACTOR_MONSTER | ACTOR_ALIVE | ACTOR_DEAD | ACTOR_MISSILE;
+    if(ClassifyActor(0) & filter) terminate;
+
+    if(CheckFlag(0, "SHOOTABLE")) terminate;
+    if(CheckFlag(0, "SPECIAL")) terminate;
+    if(!CheckFlag(0, "SOLID")) terminate;
+    if(CheckFlag(0, "CANPASS")) terminate;
+
+    if(!propInit) {
+        propInit = true;
+        DefineCustomHookFunction("st_hf_prop", "satanium_propthru_propspecies", 0.0);
+    }
+    CallACS("st_hook_emit", "st_hf_prop");
+}
+
 
 // OPEN -- Occurs every map start and reset.
 world str GLB_DECORATE: actors[];
@@ -27,28 +101,29 @@ script "st_main_open" OPEN
 {
     CallACS("st_main_apidefs");
 
-    DefineCustomHookFunction("satanium_getkey", "satanium_keyautosave", 0.0);
+    DefineReservedTID(NODE_PICKUPS);
+    DefineReservedTIDRange(TID_CHECKPOINTS, TID_CHECKPOINTS + TID_CHECKPOINT_COUNT-1);
 
-    // This runs *after* hitsound to preserve the "HOLY FUCK OW" effect of getting hit by a 240 damage rocket while you have 200 armor.
-    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_playr_shield_dmg", -16384.1); // ST_PLAYR
+    DefineCustomHookFunction("satanium_getkey", "satanium_keyautosave", 0.0);
 
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_damage", 1.0);
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_noradiusdmg", 1.0);
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_forcecrashstates", -65536.0);
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_painstates", -65536.0);
-    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_fx_monsterblood", -65536.1);
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_bleed", -65536.1);
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_logdeath", -65536.5);
 
     DefineHookFunction(DTADD_HF_PROJ, "st_playr_proj_g1gr", 0.0); // ST_PLAYR
-
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_checkpoint_damage", -1.1);
-    DefineReservedTIDRange(TID_CHECKPOINTS, TID_CHECKPOINTS + TID_CHECKPOINT_COUNT-1);
+
+    // This runs *after* hitsound to preserve the "HOLY FUCK OW" effect of getting hit by a 240 damage rocket while you have 200 armor.
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_playr_shield_dmg", -16384.1); // ST_PLAYR
 
     if(actors[0] == 0) {
         CallACS("st_intrm_open", 70);
         delay(1);
         CallACS("st_data_playpal");
-        CallACS("st_data_decorate");
+        // CallACS("st_data_decorate");
         CallACS("st_data_mapinfo");
     } else {
         CallACS("st_intrm_open", 20);
@@ -76,9 +151,6 @@ script "st_main_apidefs" (void)
     DefineAssistItem("TAG_EXITUNIT", "Satanium_ExitUnit", "STRMJ0", 1, DTADD_GRP_INNATE, false, false);
 }
 
-// Spawned -- Occurs intermittently, but most heavily on map start.
-script "st_main_spawned" (void) {}
-
 // Occurs on player spawn
 script "st_main_enter" ENTER { CallACS("st_main_player", 0); }
 script "st_main_respawn" RESPAWN { CallACS("st_main_player", 1); }
@@ -88,4 +160,15 @@ script "st_main_player" (int which)
     if(GameType() == GAME_TITLE_MAP) terminate;
     CallACS("st_playr_startup");
     CallACS("st_playr_pointer");
+}
+
+// Hook emitter. Calls hook custom functions.
+script "st_hook_emit" (int hook, int a, int b, int c) { CallACS("satanium_callhook", hook, a, b, c); }
+script "satanium_callhook" (int hook, int a, int b, int c)
+{
+	for(int i = 0; i < MAX_CUSTOMHOOKFUNCTION; i++) {
+        if(StrICmp(hook, getCustomHookType(i)) != 0)
+            continue;
+        ACS_NamedExecuteWithResult(getCustomHookFunction(i), a, b, c);
+    }
 }

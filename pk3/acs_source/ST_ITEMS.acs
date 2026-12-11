@@ -13,11 +13,6 @@
 
 #import "8BDT.acs"
 
-script "satanium_pickups_open" OPEN
-{
-    DefineReservedTID(NODE_PICKUPS);
-}
-
 #define replace_max_limit 1000
 int replace_max = 44;
 str replacePickups[replace_max_limit][2] = {
