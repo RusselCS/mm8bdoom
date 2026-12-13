@@ -2,6 +2,8 @@
 
 #include "zcommon.acs"
 
+#import "8BDT.acs"
+
 #include "HOOKUTIL.acs"
 #include "HDMSGPOS.acs"
 #include "ASSTLIB.acs"
@@ -12,8 +14,6 @@
 #include "8BDMEFCT.acs"
 
 #include "ST_CONST.acs"
-
-#import "8BDT.acs"
 
 // ENVIRONMENT -------------------------------------------------------------------------------------------------------
 
@@ -34,6 +34,11 @@ script "st_playr_enviro" OPEN
 // STARTUP ------------------------------------------------------------------------------------------------------------
 // Gives the player the default starting inventory, and applies ambush prevention mechanics.
 
+#define ST_MAX_PASSIVES 1
+str satanium_passiveItems[ST_MAX_PASSIVES] = {
+    "Satanium_ExitUnit"
+};
+
 script "st_playr_startup" (void)
 {
     GiveInventory("BusterAmmo", 3);
@@ -41,9 +46,16 @@ script "st_playr_startup" (void)
     GiveInventory("BaseFlagPack", 1);
     GiveInventory("Satanium_FlagPack", 1);
 
+    for(int i = 0; i < ST_MAX_PASSIVES; i++) {
+        GiveInventory(satanium_passiveItems[i], 1);
+    }
+
     // Clear previous map's buffs (if needed)
+    SetInventory("PlayerPropertyFrozen",1);
     CallACS("core_freezeplayer", 0, false);
+    SetInventory("PlayerPropertyInvulnerable",1);
     CallACS("core_invulnerableplayer", 0, false);
+    SetInventory("PlayerPropertyNoTarget",1);
     CallACS("core_notargetplayer", 0, false);
     CallACS("core_changeactorflag", "INVISIBLE", false);
 
@@ -76,6 +88,26 @@ script "st_playr_levelend" (void)
     CallACS("core_invulnerableplayer", 0, true);
     CallACS("core_notargetplayer", 0, true);
     CallACS("core_changeactorflag", "INVISIBLE", true);
+}
+
+// STATUS ------------------------------------------------------------------------------------------------------------
+
+#define BT_ANYMOVEMENT BT_FORWARD | BT_BACK | BT_LEFT | BT_RIGHT | BT_JUMP | BT_MOVEUP | BT_MOVEDOWN | BT_ATTACK | BT_ALTATTACK | BT_RELOAD
+script "st_playr_status" (void)
+{
+    int buttons = GetPlayerInput(PlayerNumber(), INPUT_BUTTONS);
+    GiveInventory("Satanium_DelayExit", 1);
+    while(true) {
+        delay(1);
+
+        if(GetActorProperty(0, AProp_Health) <= 0) terminate;
+        if(PlayerNumber() < 0) terminate;
+
+        buttons = GetPlayerInput(PlayerNumber(), INPUT_BUTTONS);
+
+        if(!(buttons & BT_ANYMOVEMENT)) continue;
+        GiveInventory("Satanium_DelayExit", 1);
+    }
 }
 
 // HITSCAN SWITCH HANDLER ---------------------------------------------------------------------------------------------
@@ -177,7 +209,7 @@ script "st_playr_pointer_anim" (int tid, int pln)
     int frame = 'Z';
 
     if(end > 0) {
-        frame = lowerFrames[LOWER_TIME-(end+2)];
+        frame = lowerFrames[LOWER_TIME-(end)];
     } else {
         if(start > 0) {
             frame = raiseFrames[min(POWERUP_TIME-(start+2), RAISE_TIME-1)];
@@ -217,18 +249,6 @@ script "st_playr_pointer_anim" (int tid, int pln)
 // one of these selected, then a standard item will replace it on pickup
 
 #define ST_MAX_ITEMS_GLOBAL_LIMIT MAX_ITEMS_GLOBAL_LIMIT+MAX_BUSTER_LIMIT
-
-#define ST_MAX_PASSIVES 1
-str satanium_passiveItems[ST_MAX_PASSIVES] = {
-    "Satanium_ExitUnit"
-};
-
-script "st_items_innate" (void)
-{
-    for(int i = 0; i < ST_MAX_PASSIVES; i++) {
-        GiveInventory(satanium_passiveItems[i], 1);
-    }
-}
 
 script "st_items_forceselect" (int pln, int tid)
 {
@@ -312,7 +332,7 @@ script "st_playr_shield_dmg" (int e, int dmg, int type)
     }
 }
 
-script "satanium_handleshield_pickup_healfirst" (int amt)
+script "st_playr_shield_healfirst" (int amt)
 {
     int mx = CallACS("core_getmaxhealth");
     int cur = CallACS("core_gethealth");
@@ -320,20 +340,20 @@ script "satanium_handleshield_pickup_healfirst" (int amt)
     int res = CallACS("core_healscript", amt);
 
     if(over > 0)
-        res = res || CallACS("satanium_handleshield_pickup", over);
+        res = res || CallACS("st_playr_shield_give", over);
     SetResultValue(res);
 }
 
-script "satanium_handleheartpart" (int amt)
+script "st_playr_heartpart" (int amt)
 {
     int res;
     res = res || CallACS("core_CanGainAmmo", true, 100);
     res = res || CallACS("core_CanGainHealth", 100);
-    res = res || CallACS("satanium_handleshield_pickup", 200);
+    res = res || CallACS("st_playr_shield_give", 200);
     SetResultValue(res);
 }
 
-script "satanium_handleshield_pickup" (int amt)
+script "st_playr_shield_give" (int amt)
 {
     if(CheckInventory("SataniumArmor_F") < 200) {
         setResultValue(true);
@@ -360,36 +380,18 @@ function void updateArmor(int newArmor, int hp)
 // ESCAPE UNIT --------------------------------------------------------------------------------------------------------
 
 bool spawnedFirstCheckpoint = false;
-script "satanium_checkpoint_startstrong" ENTER
+script "st_playr_checkpoint_enter" (void)
 {
-    
     delay(1);
     if(spawnedFirstCheckpoint) terminate;
     spawnedFirstCheckpoint = true;
-    // autosave();
-    CallACS("satanium_spawncheckpoint");
+    CallACS("st_save", "Level started.");
 }
 
-#define BT_ANYMOVEMENT BT_FORWARD | BT_BACK | BT_LEFT | BT_RIGHT | BT_JUMP | BT_MOVEUP | BT_MOVEDOWN | BT_ATTACK | BT_ALTATTACK | BT_RELOAD
-script "satanium_checkpoint_checkinput_respawn" RESPAWN { CallACS("satanium_checkpoint_checkinput"); }
-script "satanium_checkpoint_checkinput" ENTER
+script "st_playr_checkpoint" (int msg)
 {
-    int buttons = GetPlayerInput(PlayerNumber(), INPUT_BUTTONS);
-    GiveInventory("Satanium_DelayExit", 1);
-    while(true) {
-        delay(1);
-
-        if(GetActorProperty(0, AProp_Health) <= 0) terminate;
-        if(PlayerNumber() < 0) terminate;
-
-        if(!(buttons & BT_ANYMOVEMENT)) continue;
-        GiveInventory("Satanium_DelayExit", 1);
-    }
-}
-
-script "satanium_checkpoint_damage" (void)
-{
-    GiveInventory("Satanium_DelayExit", 1);
+    int tid = newCheckpointTID();
+    SpawnForced("Satanium_checkpoint", GetActorX(0), GetActorY(0), GetActorZ(0), tid, 0);
 }
 
 function int newCheckpointTID(void)
@@ -402,19 +404,24 @@ function int newCheckpointTID(void)
     return 0;
 }
 
-script "satanium_spawncheckpoint" (int msg)
+script "st_playr_checkpoint_dmg" (void)
 {
-    int tid = newCheckpointTID();
-    SpawnForced("Satanium_checkpoint", GetActorX(0), GetActorY(0), GetActorZ(0), tid, 0);
+    GiveInventory("Satanium_DelayExit", 1);
 }
 
-script "satanium_teleportto" (int tid) NET
+script "st_playr_checkpoint_teleportto" (int tid) NET
 {
     if(CheckInventory("Satanium_ExitDelay") > 0) terminate;
     if(tid == 0) terminate;
     if(ThingCount(T_NONE, tid) == 0) terminate;
-    if(tid < TID_CHECKPOINTS || tid > TID_CHECKPOINTS + TID_CHECKPOINT_COUNT)
-        if(!CallACS("satanium_isthisaplayer", tid)) terminate;
+
+    int pln = PlayerNumber();
+    if(tid < TID_CHECKPOINTS || tid > TID_CHECKPOINTS + TID_CHECKPOINT_COUNT) {
+        SetActivator(tid);
+        if(PlayerNumber() < 0)
+            terminate;
+        SetActivatorToPlayer(pln);
+    }
 
     int u = UniqueTID();
     if(!SpawnSpotForced("TeleportDest2", tid, u, GetActorAngle(tid) >> 8)) terminate;
@@ -425,15 +432,10 @@ script "satanium_teleportto" (int tid) NET
     if(!res) terminate;
 
     TakeInventory("Satanium_ExitUnitToggle", 1);
+    CallACS("st_save_invuln");
 }
 
-script "satanium_isthisaplayer" (int tid)
-{
-    SetActivator(tid);
-    SetResultValue(PlayerNumber() >= 0);
-}
-
-script "satanium_exit_toggle" (void)
+script "st_exit_toggle" (void)
 {
     LocalAmbientSound("item/exittoggle", 128);
 
@@ -613,7 +615,7 @@ script "st_playr_exit_icons" (int ptid, int pln)
     if(Timer()-selectedCheckpointTime > 35) {
         selectedCheckpointTime = Timer();
         SetActivatorToPlayer(pln);
-        NamedRequestScriptPuke("satanium_teleportto", selectedCheckpoint);
+        NamedRequestScriptPuke("st_playr_checkpoint_teleportto", selectedCheckpoint);
     }
 }
 
@@ -627,12 +629,13 @@ script "st_playr_assist" (int tid, int pln) CLIENTSIDE
 
 script "st_playr_keys" (int x, int y, int scale, int alpha)
 {
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 0)) displayIcon(0, "STKEYRC", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 1)) displayIcon(0, "STKEYBC", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 2)) displayIcon(0, "STKEYYC", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 3)) displayIcon(0, "STKEYRS", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 4)) displayIcon(0, "STKEYBS", x, y, scale, scale, alpha, 0, 0);
-    if(ACS_NamedExecuteWithResult("satanium_checkkey", 5)) displayIcon(0, "STKEYYS", x, y, scale, scale, alpha, 0, 0);
+    int keys = CallACS("st_items_getkeys");
+    if(keys & ST_REDCARD) displayIcon(0, "STKEYRC", x, y, scale, scale, alpha, 0, 0);
+    if(keys & ST_BLUECARD) displayIcon(0, "STKEYBC", x, y, scale, scale, alpha, 0, 0);
+    if(keys & ST_YELLOWCARD) displayIcon(0, "STKEYYC", x, y, scale, scale, alpha, 0, 0);
+    if(keys & ST_REDSKULL) displayIcon(0, "STKEYRS", x, y, scale, scale, alpha, 0, 0);
+    if(keys & ST_BLUESKULL) displayIcon(0, "STKEYBS", x, y, scale, scale, alpha, 0, 0);
+    if(keys & ST_YELLOWSKULL) displayIcon(0, "STKEYYS", x, y, scale, scale, alpha, 0, 0);
 
     displayIcon(0, "STKEYBG", x, y, scale, scale, alpha, 0, 0);
 }

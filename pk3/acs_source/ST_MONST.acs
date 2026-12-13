@@ -23,7 +23,7 @@ int vileCount = 0;
 
 script "st_monst_status" (void)
 {
-    while(!CallACS("satanium_actorinit")) delay(1);
+    while(!CallACS("stp_actorinit")) delay(1);
 
     // All the lockpicking flags that let monsters "pretend" they're players, in the eyes of normal systems.
     GiveInventory("MM8BDMPlayer", 1);
@@ -121,7 +121,7 @@ script "st_monst_damage" (int e, int dmg, int type)
     if(!MM8BDMPlayer()) terminate;
 
     if(DamageHook_SetActivator(0, AAPTR_DAMAGE_INFLICTOR))
-        if(CallACS("satanium_getactorfield", GetActorClass(0), FIELD_GAME) != 0)
+        if(CallACS("st_getactorfield", GetActorClass(0), FIELD_GAME) != 0)
             terminate;
 
     dmg = DamageHook_GetEventResult();
@@ -158,7 +158,7 @@ script "st_monst_painstates" (int e, int dmg, int type)
     if(CheckFlag(0,"ISMONSTER"))
         terminate;
 
-    int st = CallACS("satanium_resolvepain", StrParam(s:"Pain.", s:type));
+    int st = CallACS("stp_resolvepain", StrParam(s:"Pain.", s:type));
     // Log(i:st);
     if(st == -1)
         terminate;
@@ -170,7 +170,7 @@ script "st_monst_painstates" (int e, int dmg, int type)
     SetPointer(AAPTR_TARGET, u);
     Thing_ChangeTID(u, a);
 
-    CallACS("satanium_runstate", st);
+    CallACS("stp_runstate", st);
 }
 
 script "st_monst_noradiusdmg" (int e, int dmg, int type)
@@ -220,9 +220,9 @@ script "st_monst_logdeath" (int e, int dmg, int type)
 
 function bool isActive(void)
 {
-    return ACS_NamedExecuteWithResult("satanium_hastarget?");
+    return ACS_NamedExecuteWithResult("st_monst_hastarget?");
 }
-script "satanium_hastarget?" (void) { SetResultValue(SetActivator(0, AAPTR_TARGET)); }
+script "st_monst_hastarget?" (void) { SetResultValue(SetActivator(0, AAPTR_TARGET)); }
 
 function bool checkArchvile(void)
 {
@@ -250,7 +250,7 @@ function bool checkFlemoid(void)
         }
     }
 
-    str game = CallACS("satanium_getactorfield", cls, FIELD_GAME);
+    str game = CallACS("st_getactorfield", cls, FIELD_GAME);
     ret = (StrICmp(game, "Chex") == 0);
 
     if(ret > 0)
@@ -304,6 +304,10 @@ script "st_monst_bleed" (int ev, int dmg, int type)
     if(CheckFlag(0,"NOBLOOD") && CheckInventory("Satanium_IsBleeding")==0) terminate;
     if(!DamageHook_SetActivator(0, AAPTR_DAMAGE_SOURCE)) terminate;
     if(!MM8BDMPlayer()) terminate;
+
+    int srcx = GetActorX(0);
+    int srcy = GetActorY(0);
+
     dmg = DamageHook_GetEventResult();
     if(dmg == 0) terminate;
 
@@ -320,15 +324,10 @@ script "st_monst_bleed" (int ev, int dmg, int type)
     int bodyX = GetActorX(0);
     int bodyY = GetActorY(0);
     int bodyZ = GetActorZ(0);
-    int height = GetActorProperty(0, APROP_Height);
 
     if(dmg >= GetActorProperty(0, AProp_Health)) {
+        SetActorAngle(0, VectorAngle(srcx-bodyx, srcy-bodyy));
         int u = UniqueTID();
-        SpawnForced(bloodSplatters[1][checkFlemoid()], bodyX, bodyY, bodyZ+3*height/5, u, 0);
-        int scale = height/32; // 32 is the height of the sprite's core.
-        SetActorProperty(u, AProp_ScaleX, scale);
-        SetActorProperty(u, AProp_ScaleY, scale);
-        Thing_ChangeTID(u, 0);
         if(checkRaisable()) { // 👻
             int oldStyle = GetActorProperty(0, AProp_RenderStyle);
             SetActorProperty(0, AProp_RenderStyle, STYLE_None);
@@ -348,7 +347,7 @@ script "st_monst_bleed" (int ev, int dmg, int type)
 
     int bloodX = clamp(shotX, bodyX - rad, bodyX + rad);
     int bloodY = clamp(shotY, bodyY - rad, bodyY + rad);
-    int bloodZ = clamp(shotZ, bodyZ, bodyZ + height);
+    int bloodZ = clamp(shotZ, bodyZ, bodyZ + GetActorProperty(0, AProp_Height));
 
     SpawnForced(bloodSplatters[0][checkFlemoid()], bloodX, bloodY, bloodZ, 0, 0);
 
@@ -366,9 +365,8 @@ script "st_monst_bleed" (int ev, int dmg, int type)
 script "st_monst_deathanim" (int oldStyle)
 {
     int height = GetActorProperty(0, APROP_Height);
-    int scale = height/32; // 32 is the height of the sprite's core.
+    int scale = height/24; // 32 is the height of the sprite's core.
     int yaw = GetActorAngle(0) >> 8;
-    if(oldStyle != -1) while(getActorZ(0) - GetActorFloorZ(0) > 0) delay(1);
 
     int bodyX = GetActorX(0);
     int bodyY = GetActorY(0);
@@ -380,48 +378,71 @@ script "st_monst_deathanim" (int oldStyle)
     int fx = UniqueTID();
 
     if(oldStyle == -1) {
-        SpawnForced("st_burndeath", bodyX, bodyY, bodyZ+height/2, fx, 0);
-        SetActivator(fx);
-        SetActorProperty(0, AProp_ScaleX, scale);
-        SetActorProperty(0, AProp_ScaleY, scale);
-        SetPointer(AAPTR_MASTER, mon);
-        Thing_ChangeTID(0, 0);
-        SetActivator(mon);
+        if(GetActorProperty(0, APROP_Radius) >= 20.0) {
+            SpawnForced(bloodSplatters[1][checkFlemoid()], bodyX, bodyY, bodyZ+3*height/5, fx, 0);
+            SetActorProperty(fx, AProp_ScaleX, scale);
+            SetActorProperty(fx, AProp_ScaleY, scale);
+            Thing_ChangeTID(fx, 0);
+
+            SpawnForced("st_burndeath", bodyX, bodyY, bodyZ+height/2, fx, GetActorAngle(0) >> 8);
+            SetActorProperty(fx, AProp_ScaleX, scale);
+            SetActorProperty(fx, AProp_ScaleY, scale);
+            Thing_ChangeTID(fx, 0);
+        } else {
+            SpawnForced("st_burndeathflamebig", bodyX, bodyY, bodyZ+height/2, fx, GetActorAngle(0) >> 8);
+            SetActorProperty(fx, AProp_ScaleX, scale);
+            SetActorProperty(fx, AProp_ScaleY, scale);
+            Thing_ChangeTID(fx, 0);
+        }
 
         Thing_ChangeTID(0, at);
 
-        int bsX = GetActorProperty(0, AProp_ScaleX);
-        int bsY = GetActorProperty(0, AProp_ScaleY);
-        int bg = GetActorProperty(0, AProp_Gravity);
         int i;
 
         // Special effects stuff.
-        PlaySound(0, GetActorProperty(0, APROP_DeathSound), CHAN_VOICE, 1.0, false, ATTN_NORM);
+        int bsX = GetActorProperty(0, AProp_ScaleX);
+        int bsY = GetActorProperty(0, AProp_ScaleY);
+        int bg = GetActorProperty(0, AProp_Gravity);
+        if(!CheckFlag(0, "BOSS")) {
+            PlaySound(0, "satanium/monster/die", CHAN_BODY, 0.8, false, ATTN_NORM);
+            PlaySound(0, GetActorProperty(0, APROP_DeathSound), CHAN_VOICE, 1.0, false, ATTN_NORM);
+        } else {
+            PlaySound(0, "satanium/boss/die", CHAN_BODY, 0.8, false, ATTN_NONE);
+            PlaySound(0, GetActorProperty(0, APROP_DeathSound), CHAN_VOICE, 1.0, false, ATTN_NONE);
+
+            SpawnForced("st_bossdeathexplode", bodyX, bodyY, bodyZ+3*height/5, fx, GetActorAngle(0) >> 8);
+            SetActorProperty(fx, AProp_ScaleX, scale);
+            SetActorProperty(fx, AProp_ScaleY, scale);
+            Thing_ChangeTID(fx, 0);
+        }
         SetActorProperty(0, APROP_DeathSound, "DSNONE");
         SetActorProperty(0, AProp_Gravity, 0.0);
-        SetActorPosition(0, GetActorX(0) + 2.5, GetActorY(0) + 2.5, GetActorZ(0), false);
-        for(i = 0; i < 2; i++) { SetActorState(0, "Death"); delay(1); }
-        SetActorPosition(0, GetActorX(0) - 5.0, GetActorY(0) - 5.0, GetActorZ(0), false);
-        for(i = 0; i < 2; i++) { SetActorState(0, "Death"); delay(1); }
-        SetActorPosition(0, GetActorX(0) + 2.5, GetActorY(0) + 2.5, GetActorZ(0), false);
+        CallACS("core_changeactorflag", "THRUACTORS", true);
+        CallACS("core_changeactorflag", "BRIGHT", true);
+
+        // delay(5);
+        for(i = 0; i < 5; i++) { SetActorState(0, "Death"); delay(1); }
 
         // Actual needed for the effect.
         SetActorProperty(0, AProp_ScaleX, FixedMul(0.8431, bsX));
         SetActorProperty(0, AProp_ScaleY, FixedMul(1.1200, bsY));
         Thing_SetTranslation(0, CLR_SATANIUM_RES3);
 
+        // delay(5);
         for(i = 0; i < 5; i++) { SetActorState(0, "Death"); delay(1); }
 
         SetActorProperty(0, AProp_ScaleX, FixedMul(0.2941, bsX));
         SetActorProperty(0, AProp_ScaleY, FixedMul(1.2667, bsY));
         Thing_SetTranslation(0, CLR_SATANIUM_RES2);
 
+        // delay(5);
         for(i = 0; i < 5; i++) { SetActorState(0, "Death"); delay(1); }
 
         SetActorProperty(0, AProp_ScaleX, FixedMul(0.0392, bsX));
         SetActorProperty(0, AProp_ScaleY, FixedMul(1.3733, bsY));
         Thing_SetTranslation(0, CLR_SATANIUM_RES1);
 
+        // delay(5);
         for(i = 0; i < 5; i++) { SetActorState(0, "Death"); delay(1); }
 
         SetActorProperty(0, AProp_ScaleX, FixedMul(0.0392, bsX));
@@ -435,7 +456,15 @@ script "st_monst_deathanim" (int oldStyle)
         terminate;
     }
 
-    SpawnForced(bloodSplatters[BLOOD_FLOOR][checkFlemoid()], bodyX, bodyY, bodyZ+0.1, fx, yaw);
+    PlaySound(0, "effects/gib", CHAN_BODY, 0.8, false, ATTN_NORM);
+    SpawnForced(bloodSplatters[1][checkFlemoid()], bodyX, bodyY, bodyZ+3*height/5, fx, 0);
+    SetActorProperty(fx, AProp_ScaleX, scale);
+    SetActorProperty(fx, AProp_ScaleY, scale);
+    Thing_ChangeTID(fx, 0);
+
+    while(getActorZ(0) - GetActorFloorZ(0) > 0) delay(1);
+
+    SpawnForced(bloodSplatters[BLOOD_FLOOR][checkFlemoid()], bodyX, bodyY, bodyZ+0.2, fx, yaw);
     SetActivator(fx);
     SetActorProperty(0, AProp_ScaleX, scale);
     SetActorProperty(0, AProp_ScaleY, scale);

@@ -12,6 +12,7 @@ script 666 (int secret)
     if(IsNetworkGame()) {
         CallACS("st_level_exit", secret, 0);
     } else {
+        SetCvar("_satanium_quicksave", false);
         CallACS("st_playr_levelend");
         CallACS("st_intrm_end", secret, 0);
     }
@@ -44,11 +45,11 @@ script "st_intrm_end" (int secret, int entrance)
     HudMessageBold(s:"A"; HUDMSG_NOWRAP|HUDMSG_LAYER_OVERHUD, 0, CR_UNTRANSLATED, -168.1, 0.1, 100.0);
 
     if(secret != 0) {
-        str level = CallACS("satanium_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXTSECRET);
+        str level = CallACS("stp_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXTSECRET);
     }
 
     if(level < 1) {
-        level = CallACS("satanium_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXT);
+        level = CallACS("stp_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXT);
     }
 
     if(level < 1) {

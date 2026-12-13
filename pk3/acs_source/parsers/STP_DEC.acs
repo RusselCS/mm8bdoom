@@ -79,9 +79,11 @@ function int checkFlow(int st, int len)
         return -1;
     for(int key = 0; key < 5; key++) {
         for(int i = 0; i < len; i++) {
-            if(charMatch(f[st+i], flowKeys[key][i]))
-                return key;
+            if(!charMatch(f[st+i], flowKeys[key][i]))
+                break;
         }
+        if(i == len)
+            return key;
     }
     return -1;
 }
@@ -396,7 +398,7 @@ script "st_data_decorate" (void) BUSY
 {
     if(GameType() == GAME_TITLE_MAP) terminate;
     if(isInit()) {
-        CallACS("satanium_processpains");
+        CallACS("stp_dec_processpains");
         terminate;
     }
 
@@ -530,6 +532,7 @@ script "st_data_decorate" (void) BUSY
                             tempActors[currIdx][FIELD_STATES] = MAX_STATES;
 
                             next(); // discard {
+                            bool stateLine = -1;
                             while(true) { // scan the state machine!!
 
                                 pStart = start;
@@ -537,14 +540,14 @@ script "st_data_decorate" (void) BUSY
                                 pLength = length;
 
                                 if(!next()) break;
-                                // // Log(s:"-- Current Token: ", a:(f, start, length));
+                                if(stateLine >= 0) Log(s:"-- Current Token: ", a:(f, start, length));
                                 resolved = false;
 
                                 lookup = checkFlow(pStart, pLength);
                                 if(lookup != -1) {
                                     switch(lookup) {
                                         case FLOW_LOOP: stNext = stStart; break;
-                                        case FLOW_STOP: stNext = -1; break;
+                                        case FLOW_STOP: if(stateline >= 0) Log(s:"stop found"); stNext = -1; break;
                                         case FLOW_WAIT: stNext = MAX_STATES; break;
                                         case FLOW_FAIL: stNext = -1; break;
                                         case FLOW_GOTO: stNext = -1; break; // TODO: ACTUALLY POPULATE THIS.
@@ -703,10 +706,10 @@ script "st_data_decorate" (void) BUSY
         actorIdx[i] = 0;
     }
 
-    CallACS("satanium_processpains");
+    CallACS("stp_dec_processpains");
 }
 
-script "satanium_dumpactors" (void) NET BUSY
+script "stp_dec_dumpactors" (void) NET BUSY
 {
     Log(s:"Dumping actors ===================================");
     int count = getActorField(-1, DEF_COUNT);
@@ -720,7 +723,7 @@ script "satanium_dumpactors" (void) NET BUSY
 }
 
 #include "STP_DICT.acs"
-script "satanium_dumpstates" (void) NET BUSY
+script "stp_dec_dumpstates" (void) NET BUSY
 {
     Log(s:"Dumping states ===================================");
     int count = MAX_STATES;
@@ -742,12 +745,12 @@ script "satanium_dumpstates" (void) NET BUSY
     }
 }
 
-script "satanium_actorinit" (void)
+script "stp_actorinit" (void)
 {
     SetResultValue(actors[0] != 0);
 }
 
-script "satanium_getactorfield" (int act, int field)
+script "st_getactorfield" (int act, int field)
 {
     int count = getActorField(-1, DEF_COUNT);
     if(count == 0) {
@@ -765,7 +768,7 @@ script "satanium_getactorfield" (int act, int field)
     SetResultValue(getActorField(id, field));
 }
 
-script "satanium_checkheritage" (int act, int ancestor) { SetResultValue(CheckHeritage(act, ancestor)); }
+script "stp_checkheritage" (int act, int ancestor) { SetResultValue(CheckHeritage(act, ancestor)); }
 
 function int CheckHeritage(str act, str ancestor)
 {
@@ -779,7 +782,7 @@ function int CheckHeritage(str act, str ancestor)
     return CheckHeritage(parent, ancestor);
 }
 
-script "satanium_resolveState" (int act, int lbl) { SetResultValue(resolveState(act, lbl)); }
+script "stp_resolvestate" (int act, int lbl) { SetResultValue(resolveState(act, lbl)); }
 
 function int resolveState(str act, str lbl)
 {
@@ -824,7 +827,7 @@ int params_count = 0;
 int params[20];
 int params_char[300];
 
-script "satanium_runstate" (int st)
+script "stp_runstate" (int st)
 {
     int lbl = getStateProp(st, STATE_LABEL);
 
@@ -834,11 +837,11 @@ script "satanium_runstate" (int st)
         if(func <= 0) continue;
         str parm = getStateProp(st, STATE_PARAMETERS);
 
-        CallACS("satanium_runcommand", func, parm);
+        CallACS("stp_runcommand", func, parm);
     }
 }
 
-script "satanium_runcommand" (int func, int parm, int client)
+script "stp_runcommand" (int func, int parm, int client)
 {
     breakParameters(parm);
     // // Log(s:func_str[func], s:" ", s:params[0], s:" ", i:params[1]);
@@ -923,20 +926,20 @@ function void runAsClient(int cmd, str parm)
     } else {
         packet = StrParam(i:cmd, s:parm);
     }
-    NamedSendNetworkString("satanium_runcommand_client", packet);
+    NamedSendNetworkString("stp_runcommand_client", packet);
 }
 
-script "satanium_runcommand_client" (int packet) CLIENTSIDE
+script "stp_runcommand_client" (int packet) CLIENTSIDE
 {
     int cmd = p_parseInt(StrLeft(packet, 3));
     int parm = StrRight(packet, StrLen(packet)-3);
-    CallACS("satanium_runcommand", cmd, parm, true);
+    CallACS("stp_runcommand", cmd, parm, true);
 }
 
 str painList[65536][2];
 int painCount;
 
-script "satanium_resolvepain" (int pain)
+script "stp_resolvepain" (int pain)
 {
     pain = findPain(pain);
     if(pain == -1) {
@@ -946,7 +949,7 @@ script "satanium_resolvepain" (int pain)
     SetResultValue(painList[pain][1]);
 }
 
-script "satanium_processpains" (void) BUSY
+script "stp_dec_processpains" (void) BUSY
 {
     str actor = "ClassBase";
     int idx = findActor(actor);

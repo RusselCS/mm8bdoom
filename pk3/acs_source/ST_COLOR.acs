@@ -232,12 +232,15 @@ world int GLB_COLORS: cloudInfo[];
 str holdInMemory[65536][2];
 int memoryHeld = 0;
 
-script "st_color_basetranslation" (void) CLIENTSIDE BUSY
+script "st_color_basetranslation" (int force) BUSY
 {
     if(GetUserCvar(ConsolePlayerNumber(), "satanium_disableactorcolors")) terminate;
     if(CheckForVar("user_nativeTranslation")) terminate;
-    if(CheckFlag(0, "AMBUSH") && CheckFlag(0, "CLIENTSIDEONLY")) terminate;
+    if(CheckFlag(0, "CLIENTSIDEONLY"))
+        if(CheckFlag(0, "AMBUSH")) terminate;
     while(actors[0] == 0) delay(1);
+
+    if(force) Thing_SetTranslation(0,0);
 
     str act = GetActorClass(0);
     int mem = cloudInfo[act];
@@ -250,7 +253,7 @@ script "st_color_basetranslation" (void) CLIENTSIDE BUSY
     }
 
     // Log(s:"New Actor: ", s:act);
-    str trns = CallACS("satanium_getactorfield", act, FIELD_TRANSLATION);
+    str trns = CallACS("st_getactorfield", act, FIELD_TRANSLATION);
     // Log(s:"Successfully found all the required info...");
     if(trns == 0) {
         cloudInfo[act] = memoryHeld;

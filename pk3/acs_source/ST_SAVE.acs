@@ -4,31 +4,85 @@
 
 #include "DTADD.acs"
 
-script "satanium_keyautosave" (int key)
+script "st_save_key" (int key)
 {
-    ACS_NamedExecuteWithResult("satanium_quicksave", StrParam(s:"Picked up ", l:key, s:"."));
+    ACS_NamedExecuteWithResult("st_save", StrParam(s:"Picked up ", l:key, s:"."));
 }
 
 str bigItems[2] = {
     "Bonus Health",
     "Heart Part"
 };
-script "satanium_bigitemsave" (int item)
+script "st_save_bigitem" (int item)
 {
-    ACS_NamedExecuteWithResult("satanium_quicksave", StrParam(s:"Picked up ", s:bigItems[item], s:"."), true);
+    ACS_NamedExecuteWithResult("st_save", StrParam(s:"Picked up ", s:bigItems[item], s:"."), true);
 }
 
 #define TWO_MINUTES 2*60*35
 int lastSave = -TWO_MINUTES;
 
-script "satanium_quicksave" (int msg, int timeCheck)
+script "st_save" (int msg, int timeCheck)
 {
     if(timeCheck)
         if(Timer() - lastSave < 2*35*60)
             terminate;
 
     lastSave = Timer();
-    Autosave();
+    if(!GetCvar("_satanium_quicksave")) {
+        SetCvar("_satanium_quicksave", true);
+    } else {
+        Autosave();
+    }
     Log(s:"Autosave: ", s:msg);
-    CallACS("satanium_spawncheckpoint", msg);
+    CallACS("st_save_invuln");
+    CallACS("st_playr_checkpoint", msg);
+}
+
+
+script "st_save_invuln" (void)
+{
+	int timeStart = 35 * GetCVar("sv_satanium_checkpointinvuln");
+    if(timeStart <= 0) { terminate; }
+
+    int restoreRenderStyle = GetActorProperty(0,APROP_RenderStyle);
+
+	int timeOn = timeStart;
+
+	bool renderType = false;
+
+    ACS_NamedExecuteWithResult("core_invulnerableplayer", 0, true);
+    GiveInventory("RespawnProtectionAlphaGiver", 1);
+
+	while(timeOn > 0)
+	{
+		int buttons = GetPlayerInput(-1, INPUT_BUTTONS);
+        if(((buttons & BT_ATTACK || buttons & BT_ALTATTACK) && (timeStart-timeOn >= 10)) || (PlayerIsBot(PlayerNumber()) && timeStart - timeOn >= 40))
+		{
+			break;
+		}
+        if(GetActorProperty(0, APROP_HEALTH) <= 0 || !PlayerInGame(PlayerNumber()))
+		{
+			break;
+		}
+
+		if(timeOn % 5 == 0)
+		{
+			if(!renderType)
+			{
+				SetActorProperty(0, APROP_RenderStyle, STYLE_Fuzzy);
+			}
+			else
+			{
+				SetActorProperty(0, APROP_RenderStyle, STYLE_Translucent);
+			}
+			renderType = !renderType;
+		}
+
+		Delay(1);
+		timeOn--;
+	}
+
+	SetActorProperty(0, APROP_RenderStyle, restoreRenderStyle);
+    TakeInventory("RespawnProtectionAlpha", 999);
+    ACS_NamedExecuteWithResult("core_invulnerableplayer", 0, false);
 }

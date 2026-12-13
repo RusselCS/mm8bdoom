@@ -76,7 +76,7 @@ str replacePickups[replace_max_limit][2] = {
 #define DROPCHECK_DIST 512
 
 int dropReplacement = -1;
-script "satanium_replacepickup" (int mass)
+script "st_items_replacepickup" (int mass)
 {
     if(timer() < 2) delay(2);
 
@@ -117,7 +117,7 @@ script "satanium_replacepickup" (int mass)
                     a = ActivatorTID();
                     u = UniqueTID();
                     Thing_ChangeTID(0, u);
-                    MapOverNodeList(NODE_PICKUPS, "satanium_checkifcandrop", u, replacement, 0, 0);
+                    MapOverNodeList(NODE_PICKUPS, "st_items_checkifcandrop", u, replacement, 0, 0);
                     Thing_ChangeTID(u, a);
                 }
 
@@ -183,7 +183,7 @@ script "satanium_replacepickup" (int mass)
         GiveInventory("Satanium_Undropped", 1);
 }
 
-script "satanium_checkifcandrop" (int otherTid, int replacement)
+script "st_items_checkifcandrop" (int otherTid, int replacement)
 {
     if(dropReplacement != 0)
         terminate;
@@ -215,22 +215,27 @@ str keys[KEYS_LIMIT][KEYS_GAMES] = {
     {"TAG_YELLOWJEWEL", "YellowSkull", "YellowFlemKey"},
 };
 
-script "satanium_checkkey" (int keyid) { SetResultValue(checkKey(keyId)); }
+script "st_items_getkeys" (int keyid) { SetResultValue(checkKey(keyId)); }
 function int checkKey(int keyId)
 {
     if(keyId >= KEYS_LIMIT) return false;
     if(keyId < 0) return false;
 
-    for(int i = 0; i < KEYS_GAMES; i++) {
-        if(StrLen(keys[keyid][i]) == 0)
-            continue;
-        if(CheckInventory(keys[keyid][i]) > 0)
-            return true;
+    int res = 0;
+
+    for(int i = 0; i < KEYS_LIMIT; i++) {
+        for(int ii = 1; ii < KEYS_GAMES; ii++) {
+            if(CheckInventory(keys[i][ii]) > 0) {
+                res |= (1 << i);
+                break;
+            }
+        }
     }
-    return false;
+
+    return res;
 }
 
-script "satanium_givekey" (int keyid, int gameId) { SetResultValue(giveKey(keyId, gameId+1)); }
+script "st_items_givekey" (int keyid, int gameId) { SetResultValue(giveKey(keyId, gameId+1)); }
 function int giveKey(int keyId, int gameId)
 {
     if(keyId >= KEYS_LIMIT) return false;
@@ -238,6 +243,6 @@ function int giveKey(int keyId, int gameId)
     if(StrLen(keys[keyid][gameId])==0) return false;
 
     GiveInventory(keys[keyid][gameId], 1);
-    ACS_NamedExecuteWithResult("satanium_callhook", "satanium_getkey", keys[keyid][0]);
+    ACS_NamedExecuteWithResult("st_hook_emit", "st_getkey", keys[keyid][0]);
     return true;
 }

@@ -23,7 +23,7 @@ str event_scripts[21] = {
     "st_nop", // GAMEEVENT_ROUND_ENDS
     "st_nop", // GAMEEVENT_ROUND_ABORTED
     "st_nop", // GAMEEVENT_CHAT
-    "st_nop", // GAMEEVENT_PLAYERCONNECT
+    "st_safety_connect", // GAMEEVENT_PLAYERCONNECT
     "st_main_ev_spawn", // GAMEEVENT_ACTOR_SPAWNED
     "st_nop", // GAMEEVENT_ACTOR_DAMAGED
     "st_nop", // GAMEEVENT_ACTOR_DAMAGED_PREMOD
@@ -40,7 +40,7 @@ str event_scripts[21] = {
 script "st_nop" (void) {}
 script "st_main_ev_dispatcher" (int e, int a, int b) EVENT
 {
-    CallACS(event_scripts[e]);
+    CallACS(event_scripts[e],e,a,b);
 }
 
 // Init -- Occurs on start of every map.
@@ -88,7 +88,7 @@ script "st_main_ev_propspawn" (void)
 
     if(!propInit) {
         propInit = true;
-        DefineCustomHookFunction("st_hf_prop", "satanium_propthru_propspecies", 0.0);
+        DefineCustomHookFunction("st_hf_prop", "st_thrup_prop", 0.0);
     }
     CallACS("st_hook_emit", "st_hf_prop");
 }
@@ -104,7 +104,7 @@ script "st_main_open" OPEN
     DefineReservedTID(NODE_PICKUPS);
     DefineReservedTIDRange(TID_CHECKPOINTS, TID_CHECKPOINTS + TID_CHECKPOINT_COUNT-1);
 
-    DefineCustomHookFunction("satanium_getkey", "satanium_keyautosave", 0.0);
+    DefineCustomHookFunction("st_getkey", "st_save_key", 0.0);
 
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_damage", 1.0);
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_noradiusdmg", 1.0);
@@ -114,19 +114,25 @@ script "st_main_open" OPEN
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_monst_logdeath", -65536.5);
 
     DefineHookFunction(DTADD_HF_PROJ, "st_playr_proj_g1gr", 0.0); // ST_PLAYR
-    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "satanium_checkpoint_damage", -1.1);
+    DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_playr_checkpoint_dmg", -1.1);
 
     // This runs *after* hitsound to preserve the "HOLY FUCK OW" effect of getting hit by a 240 damage rocket while you have 200 armor.
     DefineHookFunction(DTADD_HF_ACTOR_DAMAGED, "st_playr_shield_dmg", -16384.1); // ST_PLAYR
 
-    if(actors[0] == 0) {
-        CallACS("st_intrm_open", 70);
-        delay(1);
+    if(IsNetworkGame()) {
         CallACS("st_data_playpal");
-        // CallACS("st_data_decorate");
+        CallACS("st_data_decorate");
         CallACS("st_data_mapinfo");
     } else {
-        CallACS("st_intrm_open", 20);
+        if(actors[0] == 0) {
+            CallACS("st_intrm_open", 70);
+            CallACS("st_data_playpal"); // this needs to run BEFORE the delay otherwise the translations don't write properly
+            delay(1);
+            CallACS("st_data_mapinfo");
+            CallACS("st_data_decorate");
+        } else {
+            CallACS("st_intrm_open", 20);
+        }
     }
 }
 
@@ -140,8 +146,10 @@ script "st_main_open_c" OPEN CLIENTSIDE
     DefineHookFunction(DTADD_HF_UI_TICK_PLAYER, "st_playr_pointer_anim", -1.0);
 
     CallACS("st_color_misc_translations");
+    CallACS("st_color_wecolor_replace");
 
     if(!IsNetworkGame()) terminate;
+    CallACS("st_data_playpal");
     CallACS("st_data_decorate");
     CallACS("st_data_mapinfo");
 }
@@ -154,21 +162,63 @@ script "st_main_apidefs" (void)
 // Occurs on player spawn
 script "st_main_enter" ENTER { CallACS("st_main_player", 0); }
 script "st_main_respawn" RESPAWN { CallACS("st_main_player", 1); }
-script "st_main_return" RESPAWN { CallACS("st_main_player", 2); }
+script "st_main_return" RETURN { CallACS("st_main_player", 2); }
 script "st_main_player" (int which)
 {
     if(GameType() == GAME_TITLE_MAP) terminate;
     CallACS("st_playr_startup");
+    CallACS("st_thrup_player");
     CallACS("st_playr_pointer");
+    CallACS("st_playr_status");
+
+    switch(which)
+    {
+        case 0: // ENTER
+            CallACS("st_playr_checkpoint_enter");
+            break;
+    }
+}
+
+script "st_main_enter_c" ENTER CLIENTSIDE { CallACS("st_main_player_c", 0); }
+script "st_main_respawn_c" RESPAWN CLIENTSIDE { CallACS("st_main_player_c", 1); }
+script "st_main_return_c" RETURN CLIENTSIDE { CallACS("st_main_player_c", 2); }
+script "st_main_player_c" (int which)
+{
+    if(GameType() == GAME_TITLE_MAP) terminate;
+    CallACS("st_items_forceselect");
 }
 
 // Hook emitter. Calls hook custom functions.
-script "st_hook_emit" (int hook, int a, int b, int c) { CallACS("satanium_callhook", hook, a, b, c); }
-script "satanium_callhook" (int hook, int a, int b, int c)
+script "st_hook_emit" (int hook, int a, int b, int c)
 {
 	for(int i = 0; i < MAX_CUSTOMHOOKFUNCTION; i++) {
         if(StrICmp(hook, getCustomHookType(i)) != 0)
             continue;
         ACS_NamedExecuteWithResult(getCustomHookFunction(i), a, b, c);
+    }
+}
+
+// Safety scripts to stop a desync when the player is stuck loading for a long time and is set to enter immediately on join.
+int connectTimes[64];
+script "st_safety_connect" (int e, int a, int b) { connectTimes[a] = Timer()+1; }
+
+script "st_safety_enter" ENTER
+{
+    if(!IsNetworkGame()) terminate;
+    int pln = PlayerNumber();
+    if(PlayerIsBot(pln)) terminate;
+    if(connectTimes[pln] == 0) terminate;
+    if((Timer()+1)-connectTimes[pln] < 5) {
+        KickFromGame(pln, "autojoin desync prevention");
+    }
+}
+
+script "st_color_wecolor_replace" (void)
+{
+    while(HookFunctions_Max[DTADD_HF_UI_TICK_ALWAYS] == 0) delay(1);
+    for(int i = 0; i < HookFunctions_Max[DTADD_HF_UI_TICK_ALWAYS]; i++) {
+        if(StrCmp(getHookFunction(DTADD_HF_UI_TICK_ALWAYS, i), "core_weaponenergycolor") == 0) {
+            setHookFunction(DTADD_HF_UI_TICK_ALWAYS, i, "st_color_wecolor");
+        }
     }
 }

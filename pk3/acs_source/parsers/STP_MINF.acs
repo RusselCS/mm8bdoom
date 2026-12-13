@@ -399,8 +399,8 @@ script "st_data_mapinfo" (void)
 {
     if(GameType() == GAME_TITLE_MAP) terminate;
     if(isInit()) terminate;
-    CallACS("satanium_readmapinfo", "MAPINFO");
-    CallACS("satanium_readmapinfo", "ZMAPINFO");
+    CallACS("stp_minf_read", "MAPINFO");
+    CallACS("stp_minf_read", "ZMAPINFO");
 
     setMapField(-1, DEF_INIT, true);
     setMapField(-1, DEF_COUNT, actorCount);
@@ -415,7 +415,7 @@ script "st_data_mapinfo" (void)
     }
 }
 
-script "satanium_readmapinfo" (int startFileName) BUSY
+script "stp_minf_read" (int startFileName) BUSY
 {
     int len = 0;
     int fileCount = 0;
@@ -542,7 +542,7 @@ script "satanium_readmapinfo" (int startFileName) BUSY
     }
 }
 
-script "satanium_dumpmaps" (void) NET BUSY
+script "stp_minf_dumpmaps" (void) NET BUSY
 {
     Log(s:"Dumping maps ===================================");
     int count = getMapField(-1, DEF_COUNT);
@@ -555,7 +555,7 @@ script "satanium_dumpmaps" (void) NET BUSY
     }
 }
 
-script "satanium_getmapfield" (int act, int field)
+script "stp_getmapfield" (int act, int field)
 {
     int count = getMapField(-1, DEF_COUNT);
     if(count == 0) {

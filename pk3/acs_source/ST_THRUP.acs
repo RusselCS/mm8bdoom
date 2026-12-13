@@ -4,12 +4,12 @@
 
 #include "DTADD.acs"
 
-script "satanium_thrup_playerspawn" ENTER
+script "st_thrup_player" (void)
 {
     SetActorProperty(0, AProp_Species, "Satanium_Object");
 }
 
-script "satanium_propthru_propspecies" (void)
+script "st_thrup_prop" (void)
 {
     SetActorProperty(0, AProp_Species, "Satanium_Object");
 }

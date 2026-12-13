@@ -33,7 +33,30 @@ TO DO:
 - Serious framerate loss from wait for revive + resolve state
 - optimize blood splatters by dividing areas by 64 and marking if they were checked that tick before doing any other math
 - Melt Creeper has some sprites that haven't been colorhacked
-- UkiWeps mario effects look weird for some reason. Probably a transfertranslation issue.
+
+--------------------------------------------------------------------------------
+stowing this here in case i need it
+
+int transferPointerStats[4];
+
+script "satanium_transferpointers" (int src, int dest, int srcptr, int destptr)
+{
+    transferPointerStats[0] = src;
+    transferPointerStats[1] = dest;
+    transferPointerStats[2] = srcptr;
+    transferPointerStats[3] = destptr;
+    GiveInventory("ACS_transferPointers_runner", 1);
+}
+
+script "satanium_transferpointers_get" (int slot) { SetResultValue(transferPointerStats[slot]); }
+
+// really bad way to handle this...
+
+actor satanium_8bdmFootholdCheck_ThruPlayer : 8bdmFootholdCheck_ThruPlayer replaces 8bdmFootholdCheck_ThruPlayer
+{
+    species "Satanium_Monster"
+}
+
 
 --------------------------------------------------------------------------------
 

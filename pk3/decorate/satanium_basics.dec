@@ -12,7 +12,7 @@ actor SataniumWepReplacer : Inventory
     states
     {
     Spawn:
-        TNT1 A 0 nodelay ACS_NamedExecuteWithResult("satanium_replacepickup", mass, accuracy, meleerange)
+        TNT1 A 0 nodelay ACS_NamedExecuteWithResult("st_items_replacepickup", mass, accuracy, meleerange)
         TNT1 A 4
         stop
     }
