@@ -463,6 +463,9 @@ script "st_monst_deathanim" (int oldStyle)
     Thing_ChangeTID(fx, 0);
 
     while(getActorZ(0) - GetActorFloorZ(0) > 0) delay(1);
+    bodyX = GetActorX(0);
+    bodyY = GetActorY(0);
+    bodyZ = GetActorZ(0);
 
     SpawnForced(bloodSplatters[BLOOD_FLOOR][checkFlemoid()], bodyX, bodyY, bodyZ+0.2, fx, yaw);
     SetActivator(fx);
@@ -516,7 +519,7 @@ script "st_monst_deathanim" (int oldStyle)
         delay(1);
         if(GetActorProperty(0, AProp_Health) > 0) break;
     }
-    // GiveInventory("Satanium_Archvile_State_Revive_CI", 1); // Revive state.
+    GiveInventory("Satanium_Archvile_State_Revive_CI", 1); // Revive state.
 
     fx = UniqueTID();
     SpawnForced(bloodSplatters[BLOOD_REVERSE][checkFlemoid()], bodyX, bodyY, bodyZ+3*height/5, fx, 0);

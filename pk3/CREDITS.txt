@@ -5,4 +5,5 @@
 - Armor capsule graphics by Korby, based on Mega Man ZX
 - Several graphics, including the user-side poke/point animation from Mega Man 8-Bit Deathmatch
 - Freedoom 2 is included as part of the "cleanup" wad to ensure a base level of compatibility with most mapsets
-- Death sounds for boss and non-respawning enemies from Shovel Knight
+- Death sound for boss from Shovel Knight
+- Death sound for non-reviving enemies from Bloodstained: Curse of the Moon
