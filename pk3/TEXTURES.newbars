@@ -1,3 +1,47 @@
 texture STANARH1, 56, 8{patch STANARM1, 0, 0 {rotate 90}}
 texture STANARH2, 56, 8{patch STANARM2, 0, 0 {rotate 90}}
 texture STANARHB, 56, 8{patch STANARMB, 0, 0 {rotate 90}}
+
+graphic STFTL00, 16, 16{}
+graphic STFST21, 16, 16{}
+graphic STFST11, 16, 16{}
+graphic STFEVL0, 16, 16{}
+graphic STFTR40, 16, 16{}
+graphic STFKILL4, 16, 16{}
+graphic STFST30, 16, 16{}
+graphic STFST01, 16, 16{}
+graphic STFDEAD0, 16, 16{}
+graphic STFTL40, 16, 16{}
+graphic STFKILL3, 16, 16{}
+graphic STFTL30, 16, 16{}
+graphic STFST42, 16, 16{}
+graphic STFTR00, 16, 16{}
+graphic STFST10, 16, 16{}
+graphic STFOUCH2, 16, 16{}
+graphic STFTR20, 16, 16{}
+graphic STFTR10, 16, 16{}
+graphic STFEVL1, 16, 16{}
+graphic STFTL20, 16, 16{}
+graphic STFST02, 16, 16{}
+graphic STFOUCH3, 16, 16{}
+graphic STFKILL0, 16, 16{}
+graphic STFOUCH1, 16, 16{}
+graphic STFKILL1, 16, 16{}
+graphic STFST32, 16, 16{}
+graphic STFTR30, 16, 16{}
+graphic STFEVL2, 16, 16{}
+graphic STFOUCH0, 16, 16{}
+graphic STFST20, 16, 16{}
+graphic STFST41, 16, 16{}
+graphic STFST40, 16, 16{}
+graphic STFST31, 16, 16{}
+graphic STFST12, 16, 16{}
+graphic STFKILL2, 16, 16{}
+graphic STFTL10, 16, 16{}
+graphic STFEVL4, 16, 16{}
+graphic STFST22, 16, 16{}
+graphic STFST00, 16, 16{}
+graphic STFOUCH4, 16, 16{}
+graphic STFGOD0, 16, 16{}
+graphic STFEVL3, 16, 16{}
+
