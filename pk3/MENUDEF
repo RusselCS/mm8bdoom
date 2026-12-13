@@ -1,0 +1,90 @@
+LISTMENU"MainMenu"
+{
+	StaticPatch 94, 2,"M_DOOM"
+	Position 97, 72
+	Font "DBIGFONT", 			"MenuWhite"
+	TextItem "SinglePlayer", 	"s","PlayerclassMenu"
+	TextItem "Multiplayer", 	"m","8BDM_Multiplayer"
+	TextItem "Mod Settings", 	"s","SataniumMenu"
+	TextItem "Player Setup", 	"p","8BDM_PlayerMenu"
+	TextItem "Settings", 		"t","8BDM_Settings"
+	TextItem "Quit Game", 		"q","QuitMenu"
+}
+
+OptionMenu"SataniumMenu"
+{
+    Position 15
+    RequiresRconAccess
+	Title "SATANIUM SETTINGS"
+
+	Command "Next Mod","8bdm_mod_menu_next"
+	Command "Previous Mod","8bdm_mod_menu_prev"
+	StaticText " "
+	StaticText "Quick Actions", 1
+	Command "Reroll Map","st_reroll"
+	StaticText " "
+	Submenu "Save Menu","SaveGameMenu"
+	Submenu "Load Menu","LoadGameMenu"
+	StaticText " "
+	StaticText "Control Settings", 1
+    Control "Use/Open","+use"
+    Control "Quicksave","quicksave"
+    Control "Quickload","quickload"
+	StaticText " "
+    Submenu "Levelpack \"Read This\"","ReadThisMenu"
+    Submenu "FreeDoom License","SataniumLicenseMenu"
+	StaticText " "
+}
+
+// feels a bit strange to include this in a project that distributes stolen assets, but 🤷
+//
+OptionMenu "SataniumLicenseMenu"
+{
+	Title "LICENSES"
+	StaticText " "
+	StaticText "-- FREEDOOM LICENSE --", 1
+    StaticText "Copyright (C) 2001-2024"
+    StaticText "Contributors to the Freedoom project."
+    StaticText "All rights reserved."
+    StaticText "Redistribution and use in source and binary"
+    StaticText "forms, with or without modification, are"
+    StaticText "permitted provided that the following"
+    StaticText "conditions are met:"
+    StaticText " "
+    StaticText "* Redistributions of source code must retain"
+    StaticText "the above copyright notice, this list of"
+    StaticText "conditions and the following disclaimer."
+    StaticText " "
+    StaticText "* Redistributions in binary form must"
+    StaticText "reproduce the above copyright notice, this"
+    StaticText "list of conditions and the following"
+    StaticText "disclaimer in the documentation and/or other"
+    StaticText "materials provided with the distribution."
+    StaticText " "
+    StaticText "* Neither the name of the Freedoom project"
+    StaticText "nor the names of its contributors may be used"
+    StaticText "to endorse or promote products derived from"
+    StaticText "this software without specific prior written"
+    StaticText "permission."
+    StaticText " "
+    StaticText "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT"
+    StaticText "HOLDERS AND CONTRIBUTORS \AS IS\ AND ANY"
+    StaticText "EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT"
+    StaticText "NOT LIMITED TO, THE IMPLIED WARRANTIES OF"
+    StaticText "MERCHANTABILITY AND FITNESS FOR A PARTICULAR"
+    StaticText "PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE"
+    StaticText "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR"
+    StaticText "ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,"
+    StaticText "EXEMPLARY, OR CONSEQUENTIAL DAMAGES"
+    StaticText "(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT"
+    StaticText "OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,"
+    StaticText "DATA, OR PROFITS; OR BUSINESS INTERRUPTION)"
+    StaticText "HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,"
+    StaticText "WHETHER IN CONTRACT, STRICT LIABILITY, OR"
+    StaticText "TORT (INCLUDING NEGLIGENCE OR OTHERWISE)"
+    StaticText "ARISING IN ANY WAY OUT OF THE USE OF THIS"
+    StaticText "SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY"
+    StaticText "OF SUCH DAMAGE."
+	StaticText "----------------------", 1
+	StaticText " "
+}

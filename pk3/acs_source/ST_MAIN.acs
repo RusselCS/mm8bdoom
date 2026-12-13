@@ -138,6 +138,8 @@ script "st_main_open" OPEN
 
 script "st_main_open_c" OPEN CLIENTSIDE
 {
+    DefineModMenu("Mod_Settings");
+
     InitializeDataForClients("st_main_apidefs");
 
     DefineHookFunction(DTADD_HF_PROJCLIENT, "st_color_basetranslation", 0.0);

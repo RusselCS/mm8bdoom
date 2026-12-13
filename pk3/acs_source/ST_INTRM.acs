@@ -12,9 +12,8 @@ script 666 (int secret)
     if(IsNetworkGame()) {
         CallACS("st_level_exit", secret, 0);
     } else {
-        SetCvar("_satanium_quicksave", false);
         CallACS("st_playr_levelend");
-        CallACS("st_intrm_end", secret, 0);
+        CallACS("st_endlevel", secret, 0);
     }
 }
 
@@ -26,8 +25,26 @@ script "st_level_exit" (int secret, int entrance)
         Exit_Normal(entrance);
 }
 
+script "st_endlevel" (int secret, int entrance)
+{
+    if(secret != 0) {
+        str level = CallACS("stp_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXTSECRET);
+    }
+
+    if(level < 1) {
+        level = CallACS("stp_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXT);
+    }
+
+    CallACS("st_intrm_end", level, secret, entrance);
+}
+
+script "st_reroll" (void) NET
+{
+    CallACS("st_intrm_end", StrParam(n:PRINTNAME_LEVEL), 0, GetCvar("_satanium_lastentrance"));
+}
+
 #define curtain_frames 12
-script "st_intrm_end" (int secret, int entrance)
+script "st_intrm_end" (int level, int secret, int entrance)
 {
     str frames[curtain_frames] = {
         "ST_CRT11", "ST_CRT10", "ST_CRT09", "ST_CRT08",
@@ -44,19 +61,13 @@ script "st_intrm_end" (int secret, int entrance)
     SetFont(frames[curtain_frames-1]);
     HudMessageBold(s:"A"; HUDMSG_NOWRAP|HUDMSG_LAYER_OVERHUD, 0, CR_UNTRANSLATED, -168.1, 0.1, 100.0);
 
-    if(secret != 0) {
-        str level = CallACS("stp_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXTSECRET);
-    }
-
-    if(level < 1) {
-        level = CallACS("stp_getmapfield", StrParam(n:PRINTNAME_LEVEL), FIELD_MAPNEXT);
-    }
-
     if(level < 1) {
         CallACS("st_level_exit", secret, entrance);
         terminate;
     }
 
+    SetCvar("_satanium_quicksave", false);
+    SetCvar("_satanium_lastentrance", entrance);
     ChangeLevel(level, entrance, CHANGELEVEL_NOINTERMISSION|CHANGELEVEL_RESETHEALTH|CHANGELEVEL_RESETINVENTORY, GameSkill());
 }
 

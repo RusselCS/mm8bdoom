@@ -11,3 +11,4 @@ user noarchive bool satanium_autosavebeforeroll = false;
 // temp storage variables
 server noarchive bool _satanium_mapreset = false;
 server noarchive bool _satanium_quicksave = true;
+server noarchive int _satanium_lastentrance = 0;

@@ -27,6 +27,11 @@ script "st_playr_enviro" OPEN
     // Full speed air movement
     // SetAirControl(0.272);
 
+    // Disable the automap enhancements
+    SetCvar("mm8bdm_sv_revealmap", false);
+    SetCvar("mm8bdm_sv_automap_objectives", false);
+    SetCvar("mm8bdm_sv_automap_pickups", false);
+
     SetGameplaySetting("sv_nojump", false);
     SetGameplaySetting("sv_allowjump", true);
 }
@@ -230,6 +235,13 @@ script "st_playr_pointer_anim" (int tid, int pln)
         c = CheckActorInventory(tid, "SBARMugshotCyan");
         b = CheckActorInventory(tid, "SBARMugshotBlue");
         g = CheckActorInventory(tid, "SBARMugshotBlack");
+    }
+
+    // :/
+    if(c == 0 && b == 0 && c == 0) {
+        c = 192 + 1;
+        b = 198 + 1;
+        g = 1;
     }
 
     int alpha = getActorProperty(tid, AProp_Alpha);
