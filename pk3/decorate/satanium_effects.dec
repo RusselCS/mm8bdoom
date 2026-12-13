@@ -94,20 +94,17 @@ actor Satanium_Blood_Floor : BasicGraphicEffect
 {
     scale 2.0
     +FORCEXYBILLBOARD
-    -NOINTERACTION
-    +NOBLOCKMAP
-    +MOVEWITHSECTOR
-    +RELATIVETOFLOOR
     // Translation "192:192=[165,0,0]:[165,0,0]", "198:198=[231,0,90]:[231,0,90]"
     States
     {
         Spawn:
             S_BL Q 0 nodelay A_ClientsideACSExecute("st_fx_flatsprite")
-            S_BL QR 2
+            S_BL QQR 1 A_Warp(AAPTR_MASTER, 0, 0, 0.2, 0, WARPF_INTERPOLATE)
             wait
         ACSState2: // Archvile revive successful.
-            S_BL Q 4
-            S_BL Q 4 A_SetScale(scalex/2, scaley/2)
+            S_BL QQQQ 1 A_Warp(AAPTR_MASTER, 0, 0, 0.2, 0, WARPF_INTERPOLATE)
+            S_BL Q 0 A_SetScale(scalex/2, scaley/2)
+            S_BL QQQQ 1 A_Warp(AAPTR_MASTER, 0, 0, 0.2, 0, WARPF_INTERPOLATE)
             stop
     }
 }
