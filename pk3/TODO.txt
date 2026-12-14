@@ -58,6 +58,13 @@ actor satanium_8bdmFootholdCheck_ThruPlayer : 8bdmFootholdCheck_ThruPlayer repla
 }
 
 
+// NEEDED FOR UKIWEPS
+
+texture UJBBAREH
+texture UJBVAREH
+texture CHUBAREH
+texture CHUVAREH
+
 --------------------------------------------------------------------------------
 
 Fodder Enemies:
