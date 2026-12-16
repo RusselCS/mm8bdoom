@@ -1,5 +1,16 @@
 actor Satanium_TPFog : TeleportFog replaces TeleportFog {}
-actor Satanium_ItemFog : ItemFog replaces ItemFog {}
+
+actor st_ItemFog replaces ItemFog
+{
+	+NOBLOCKMAP
+	+NOGRAVITY
+	States
+	{
+	Spawn:
+		IFOG ABABCDE 6 BRIGHT
+		Stop
+	}
+}
 
 actor Satanium_Blood_Small : BasicGraphicEffect
 {
