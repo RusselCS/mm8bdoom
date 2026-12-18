@@ -138,7 +138,7 @@ script "st_main_open" OPEN
 
 script "st_main_open_c" OPEN CLIENTSIDE
 {
-    DefineModMenu("Mod_Settings");
+    DefineModMenu("SataniumMenu");
 
     InitializeDataForClients("st_main_apidefs");
 
