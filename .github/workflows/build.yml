@@ -11,6 +11,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -22,7 +24,7 @@ jobs:
           distribution: 'temurin'
           java-version: '25'
           cache-jdk: true
-        
+
       - name: Build PK3s
         run: ./build.sh
 
@@ -38,10 +40,24 @@ jobs:
               mv "$file" "dist/${name}-${DATE}-${SHORT_HASH}.${ext}"
             fi
           done
-      
+
       - name: Upload PK3s
         uses: actions/upload-artifact@v7
         with:
           name: satanium-artifacts
           path: dist/*.pk3
           if-no-files-found: error
+
+      - name: Publish Unstable
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DATE=$(date -u +'%Y-%m-%d')
+          SHORT_HASH=$(git rev-parse --short HEAD)
+          gh release delete unstable --yes --cleanup-tag || true
+          gh release create unstable dist/*.pk3 \
+            --title "Unstable" \
+            --notes "Built from ${SHORT_HASH} on ${DATE}" \
+            --prerelease \
+            --target "$GITHUB_SHA"
