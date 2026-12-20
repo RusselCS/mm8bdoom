@@ -52,6 +52,31 @@ script "st_main_ev_spawn" (void)
     CallACS("st_main_ev_monstspawn");
     CallACS("st_main_ev_propspawn");
     CallACS("st_main_ev_otherspawn");
+
+    if(Timer() > 0) terminate; // cuz i don't really care about scripted boss brain spawns
+    if(!CheckFlag(0, "OLDRADIUSDMG")) terminate;
+    if(StrCmp("BossBrain", GetActorClass(0)) != 0) terminate;
+
+    int a = ActivatorTID();
+    int u = UniqueTID();
+    int spc = ACS_NamedExecuteWithResult("core_getSpecial");
+    int arg0 = ACS_NamedExecuteWithResult("core_getArg", 0);
+    int arg1 = ACS_NamedExecuteWithResult("core_getArg", 1);
+    int arg2 = ACS_NamedExecuteWithResult("core_getArg", 2);
+    int arg3 = ACS_NamedExecuteWithResult("core_getArg", 3);
+    int arg4 = ACS_NamedExecuteWithResult("core_getArg", 4);
+    int x = GetActorX(0);
+    int y = GetActorY(0);
+    int z = GetActorZ(0);
+    int yaw = GetActorAngle(0) >> 8;
+    Thing_Remove(0);
+
+    SpawnForced("Satanium_BossBrain", x, y, z, u, yaw);
+    SetActivator(u);
+    Thing_ChangeTID(u, a);
+    Thing_SetSpecial(0, spc, arg0, arg1, arg2);
+    ACS_NamedExecuteWithResult("core_setArg", 3, arg3);
+    ACS_NamedExecuteWithResult("core_setArg", 4, arg4);
 }
 
 int monstInit = false;

@@ -365,17 +365,16 @@ actor st_burndeath : BasicGraphicEffect
     }
 }
 
-// actor Satanium_BossBrain : BossBrain replaces BossBrain
-// {
-//     states
-//     {
-//         Death:
-//             BBRN A 100 A_BrainScream
-//             BBRN AA 10
-//             BBRN A -1 ACS_ExecuteWithResult(666)
-//             Stop
-//     }
-// }
+actor Satanium_BossBrain : BossBrain
+{
+    states
+    {
+        Death:
+            BBRN A 35 A_BrainScream
+            BBRN A -1 ACS_ExecuteWithResult(666)
+            Stop
+    }
+}
 
 actor st_burndeathflame : BasicGraphicEffect
 {
