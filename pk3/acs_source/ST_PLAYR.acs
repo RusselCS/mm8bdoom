@@ -207,6 +207,8 @@ script "st_playr_pointer_anim" (int tid, int pln)
         terminate;
     if(CheckAutomap() == AUTOMAP_FULLMAP)
         terminate;
+    if(CheckPlayerCamera(pln) != tid)
+        terminate;
 
     int start = GetActorPowerupTics(tid, "Satanium_PointerStart");
     int end = GetActorPowerupTics(tid, "Satanium_PointerEnd");

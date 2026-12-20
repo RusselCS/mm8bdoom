@@ -1,6 +1,8 @@
 // Credit to ACSUtils for this list
 // Additional Zandronum flags added at the bottom
 
+// [Russ] Satanium overwrites this file to add +NOSPAWNEVENTSCRIPT to handle changeflags a bit smoother.
+
 actor 8BDM_CF_BASE : CustomInventory
 {
 	+NOSPAWNEVENTSCRIPT
